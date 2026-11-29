@@ -56,6 +56,9 @@ const expenseSchema = new mongoose.Schema(
     imageUrl: { type: String, default: null },
     ocrText: { type: String, default: null },
     isSettlement: { type: Boolean, default: false },
+    // Set only by clients that save offline first: the ID the phone gave this
+    // expense, so sending it twice can't record it twice. Never set to null.
+    clientId: { type: String },
   },
   { timestamps: true }
 );
@@ -69,5 +72,11 @@ expenseSchema.index({ participants: 1 });
 // (equality field first, then the sort field).
 expenseSchema.index({ paidBy: 1, date: -1 });
 expenseSchema.index({ participants: 1, date: -1 });
+
+// One record per (payer, clientId). Partial: older expenses have no clientId.
+expenseSchema.index(
+  { paidBy: 1, clientId: 1 },
+  { unique: true, partialFilterExpression: { clientId: { $type: "string" } } }
+);
 
 export default mongoose.model("Expense", expenseSchema);

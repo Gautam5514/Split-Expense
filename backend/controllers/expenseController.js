@@ -13,6 +13,13 @@ import { io } from "../index.js";
 import { notifyGroupChange } from "../utils/realtime.js";
 import { isTrustedCloudinaryUrl } from "../utils/uploadSecurity.js";
 import { defaultSplitFor } from "../utils/defaultSplit.js";
+import {
+  isValidClientId,
+  offlineConflict,
+  resolveSpentAt,
+  isPermanentError,
+  isDuplicateClientId,
+} from "../utils/offlineExpense.js";
 import { queueGroupStatement } from "../services/statementOutbox.js";
 
 import { EXPENSE_CATEGORIES, SPLIT_TYPES, SUPPORTED_CURRENCIES } from "../utils/groupPresets.js";
@@ -27,7 +34,22 @@ const ensureMember = (group, userId) =>
 export { buildSplits } from "../utils/expenseSplits.js";
 import { buildSplits } from "../utils/expenseSplits.js";
 
+const populateAdded = (id) =>
+  Expense.findById(id)
+    .populate("paidBy", "name email")
+    .populate("payers.userId", "name email")
+    .populate("splits.userId", "name email")
+    .lean();
+
+// The expense this phone already managed to save under this ID, if any.
+const findByClientId = async (userId, clientId) => {
+  const found = await Expense.findOne({ paidBy: userId, clientId }).select("_id").lean();
+  return found ? populateAdded(found._id) : null;
+};
+
 export const addExpense = async (req, res) => {
+  // Present only on offline-first requests; see utils/offlineExpense.js.
+  const clientId = req.body?.clientId ?? null;
   try {
     const {
       groupId,
@@ -50,6 +72,15 @@ export const addExpense = async (req, res) => {
 
     const uid = asId(req.user);
     if (!uid) return res.status(401).json({ message: "Unauthorized" });
+
+    if (clientId !== null) {
+      if (!isValidClientId(clientId))
+        return res.status(400).json({ field: "clientId", message: "Invalid expense reference." });
+      // A re-send after a lost reply gets the saved expense back - checked first,
+      // so it still succeeds if the group has changed since. No second notification.
+      const saved = await findByClientId(uid, clientId);
+      if (saved) return res.status(200).json(saved);
+    }
 
     // Input validation
     if (!groupId || !isValidObjectId(groupId))
@@ -84,6 +115,15 @@ export const addExpense = async (req, res) => {
 
     // Validate Group
     const group = await Group.findById(groupId);
+    if (clientId !== null) {
+      const splitMemberIds = splitType === "itemized"
+        ? (items || []).flatMap((it) => (Array.isArray(it?.userIds) ? it.userIds : []))
+        : participants || [];
+      const problem = offlineConflict({
+        group, userId: uid, splitMemberIds, groupCurrency: req.body.groupCurrency, fileUrl,
+      });
+      if (problem) return res.status(problem.status).json(problem.body);
+    }
     if (!group) return res.status(404).json({ message: "Group not found." });
     if (!ensureMember(group, uid))
       return res.status(403).json({ message: "You are not a member of this group." });
@@ -173,14 +213,12 @@ export const addExpense = async (req, res) => {
       fxRate: fx?.fxRate ?? null,
       imageUrl: fileUrl || null,
       ocrText,
-      date: new Date(),
+      // Offline expenses keep the day they happened, not the day they synced.
+      date: clientId !== null ? resolveSpentAt(req.body.spentAt, group.createdAt) : new Date(),
+      ...(clientId !== null && { clientId }),
     }, { actorId: uid, group });
 
-    const populated = await Expense.findById(expense._id)
-      .populate("paidBy", "name email")
-      .populate("payers.userId", "name email")
-      .populate("splits.userId", "name email")
-      .lean();
+    const populated = await populateAdded(expense._id);
 
     invalidateBalanceCache(groupId);
 
@@ -213,6 +251,16 @@ export const addExpense = async (req, res) => {
     res.status(201).json(populated);
   } catch (err) {
     console.error("❌ addExpense:", err.message);
+    if (clientId !== null) {
+      // Two sends of the same expense raced; the other one saved it.
+      if (isDuplicateClientId(err)) {
+        const saved = await findByClientId(asId(req.user), clientId).catch(() => null);
+        if (saved) return res.status(200).json(saved);
+      }
+      // A passing server fault must not look like a rejected expense.
+      if (isDuplicateClientId(err) || !isPermanentError(err))
+        return res.status(503).json({ code: "TRY_AGAIN", message: "Couldn't save right now. It will be retried." });
+    }
     res.status(400).json({ message: err.message });
   }
 };
