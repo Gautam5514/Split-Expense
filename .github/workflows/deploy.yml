@@ -34,6 +34,9 @@ jobs:
             # Free up space before fetching. All of these are safe to remove:
             # npm's cache, old pm2 logs, and apt caches.
             npm cache clean --force 2>/dev/null || true
+            # Keep SEM shadow-mode comparison lines before flushing pm2 logs,
+            # so research data survives every deploy (appended, never flushed).
+            zgrep -h "\[sem-shadow\]" ~/.pm2/logs/split-backend-out*.log* >> ~/sem-shadow-archive.log 2>/dev/null || true
             pm2 flush 2>/dev/null || true
             # Rotate first so the current journal can also be vacuumed.
             sudo -n journalctl --rotate --vacuum-time=3d --vacuum-size=100M || echo "WARNING: journal cleanup failed"
