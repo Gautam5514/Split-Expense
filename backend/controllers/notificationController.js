@@ -311,7 +311,7 @@ export const registerPushToken = async (req, res) => {
           },
         },
       },
-    ]);
+    ], { updatePipeline: true }); // Mongoose 9 refuses pipeline updates without this
 
     res.json({ success: true });
   } catch (err) {
