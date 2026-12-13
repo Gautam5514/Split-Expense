@@ -59,7 +59,7 @@ const groupSchema = new mongoose.Schema(
 );
 
 // Deduplicate members and strip null/invalid ObjectIds on every save
-groupSchema.pre("save", function (next) {
+groupSchema.pre("save", function () {
   if (this.isModified("members")) {
     const seen = new Set();
     this.members = this.members.filter((id) => {
@@ -71,7 +71,6 @@ groupSchema.pre("save", function (next) {
       return true;
     });
   }
-  next();
 });
 
 // optional: avoid dup groups per creator
