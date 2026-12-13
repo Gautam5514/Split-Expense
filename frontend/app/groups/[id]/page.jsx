@@ -67,6 +67,8 @@ import GroupSettingsModal from "@/components/group/GroupSettingsModal";
 import StatementCard from "@/components/group/StatementCard";
 import CategoryBreakdown from "@/components/group/CategoryBreakdown";
 import TierBadge from "@/components/ui/TierBadge";
+import FxChargedModal from "@/components/group/FxChargedModal";
+import { originalOf, fmtMoney as fmtFx, fmtDate as fmtYmd, SOURCE_LABEL } from "@/lib/fx";
 
 const fmtDate = new Intl.DateTimeFormat("en-IN", {
   day: "2-digit",
@@ -89,6 +91,7 @@ export default function GroupDetailPage() {
   const [balances, setBalances] = useState(null);
   const [pendingSettlements, setPendingSettlements] = useState([]);
   const [showExpenseModal, setShowExpenseModal] = useState(false);
+  const [chargedFor, setChargedFor] = useState(null); // expense being set to the card's amount
   const [showOcrModal, setShowOcrModal] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showAddMember, setShowAddMember] = useState(false);
@@ -685,8 +688,31 @@ export default function GroupDetailPage() {
                               <p className="font-semibold text-foreground text-sm truncate">{exp.description}</p>
                               <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
                                 {payerLabel(exp)} · {fmtDate.format(new Date(exp.date))}
-                                {exp.currency && ` · ${formatMoney(exp.originalAmount, exp.currency)}`}
                               </p>
+                              {(() => {
+                                const orig = originalOf(exp);
+                                if (!orig || orig.currency === currency) return null;
+                                const src = exp.fx?.source;
+                                const mine = String(exp.paidBy?._id || exp.paidBy) === String(meId);
+                                return (
+                                  <p className="text-[11px] text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                    <span className="font-medium text-foreground/80 tabular-nums">{fmtFx(orig.amount, orig.currency)}</span>
+                                    <span title={exp.fx?.overrideReason || undefined}>
+                                      · {SOURCE_LABEL[src] || "Rate"}{src !== "actual_debit" && (exp.fx?.rate || exp.fxRate) ? ` ${exp.fx?.rate || exp.fxRate}` : ""}
+                                      {src === "frankfurter" && exp.fx?.effectiveDate ? ` (${fmtYmd(exp.fx.effectiveDate)})` : ""}
+                                    </span>
+                                    {exp.revisions?.length > 0 && (
+                                      <span className="text-[10px] font-semibold px-1.5 rounded bg-muted text-muted-foreground" title="The conversion was corrected after it was added">edited</span>
+                                    )}
+                                    {mine && !group.isCompleted && !(exp.payers?.length > 1) && src !== "actual_debit" && (
+                                      <button type="button" onClick={() => setChargedFor(exp)}
+                                        className="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
+                                        Use amount charged
+                                      </button>
+                                    )}
+                                  </p>
+                                );
+                              })()}
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
                               {exp.notes && (
@@ -885,6 +911,10 @@ export default function GroupDetailPage() {
           <AddExpenseModal group={group} meId={meId} onClose={() => setShowExpenseModal(false)} onSuccess={handleExpenseAdded} />
         )}
       </AnimatePresence>
+      {chargedFor && (
+        <FxChargedModal expense={chargedFor} currency={currency} onClose={() => setChargedFor(null)}
+          onSaved={() => { fetchExpenses(); fetchBalances(); fetchSummary(); }} />
+      )}
       {showIconPicker && (
         <GroupAvatarEditor
           group={{ ...group, groupType: group.groupType }}

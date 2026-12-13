@@ -97,7 +97,7 @@ export const GRAIN =
 
 const BRAND_GRAIN = GRAIN.replace(
   "0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.45",
-  "0 0 0 0 0.03  0 0 0 0 0.36  0 0 0 0 0.46",
+  "0 0 0 0 0.2  0 0 0 0 0.3  0 0 0 0 0.55",
 );
 
 export default function AutopilotSection() {
@@ -205,13 +205,13 @@ export default function AutopilotSection() {
           >
             <h2
               id="autopilot-home-title"
-              className="bg-gradient-to-r from-[#202020] to-[#8f8f8f] bg-clip-text pb-2 text-[2.5rem] font-bold leading-[1.05] tracking-[-0.04em] text-transparent sm:text-6xl lg:text-[4.75rem]"
+              className="bg-gradient-to-r from-[#020316] to-[#3f458d] bg-clip-text pb-2 text-[2.5rem] font-bold leading-[1.05] tracking-[-0.04em] text-transparent sm:text-6xl lg:text-[4.75rem]"
             >
               Say it once.
               <br />
               Autopilot does the rest.
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#202020]/60 sm:text-lg">
+            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-[#3c4065] sm:text-lg">
               Tell SplitEase what you need in plain words. Autopilot lays out a
               plan with everyone&apos;s share, and changes nothing until you say
               yes.
@@ -219,14 +219,14 @@ export default function AutopilotSection() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#202020] px-5 py-3.5 text-[15px] font-semibold text-white transition-opacity duration-100 hover:opacity-85"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#8288f9] px-5 py-3.5 text-[15px] font-semibold text-black shadow-[0_12px_28px_-14px_#8288f9] transition-colors duration-200 hover:bg-[#747be6]"
               >
                 Try Autopilot free{" "}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/features/autopilot"
-                className="inline-flex items-center rounded-xl bg-[#f0f0f0] px-5 py-3.5 text-[15px] font-semibold text-[#202020] transition-colors duration-200 hover:bg-[#e6e6e6]"
+                className="inline-flex items-center rounded-xl border border-[#3f458d]/45 bg-[#3f458d]/15 px-5 py-3.5 text-[15px] font-semibold text-[#090c24] transition-colors duration-200 hover:bg-[#3f458d]/30"
               >
                 Learn more
               </Link>
@@ -245,7 +245,7 @@ export default function AutopilotSection() {
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(to bottom, rgba(236,254,255,0), rgba(8,145,178,0.3))",
+                    "linear-gradient(to bottom, rgba(236,254,255,0), rgba(118,122,199,0.3))",
                 }}
                 aria-hidden="true"
               />
@@ -271,7 +271,7 @@ export default function AutopilotSection() {
 
               {/* big blurred words behind the portrait */}
               <div
-                className="pointer-events-none absolute inset-0 hidden select-none font-mono font-medium uppercase text-[#164e63]/70 lg:block"
+                className="pointer-events-none absolute inset-0 hidden select-none font-mono font-medium uppercase text-[#42426c]/70 lg:block"
                 aria-hidden="true"
               >
                 <span
@@ -365,13 +365,13 @@ export default function AutopilotSection() {
             </div>
 
             {/* the points as a plain list (mobile / tablet) */}
-            <ul className="relative grid grid-cols-2 gap-x-5 gap-y-5 bg-[#b5dfe8] px-5 pb-8 pt-6 lg:hidden">
+            <ul className="relative grid grid-cols-2 gap-x-5 gap-y-5 bg-[#ced4f6] px-5 pb-8 pt-6 lg:hidden">
               {POINTS.map((c) => (
                 <li key={c.key}>
-                  <p className="border-b border-[#202020]/30 pb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#202020]">
+                  <p className="border-b border-[#3f458d]/45 pb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#090c24]">
                     {c.label}
                   </p>
-                  <p className="mt-1.5 text-[13px] leading-snug text-[#202020]/60">
+                  <p className="mt-1.5 text-[13px] leading-snug text-[#3c4065]">
                     {c.detail}
                   </p>
                 </li>
@@ -464,7 +464,7 @@ function AutopilotMask() {
           y2="146"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0" stopColor="#06283A" stopOpacity="0.86" />
+          <stop offset="0" stopColor="#23203D" stopOpacity="0.86" />
           <stop offset="0.6" stopColor="#0A1030" stopOpacity="0.8" />
           <stop offset="1" stopColor="#2A1458" stopOpacity="0.86" />
         </linearGradient>
@@ -475,8 +475,8 @@ function AutopilotMask() {
           r="46"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0" stopColor="#67E8F9" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#67E8F9" stopOpacity="0" />
+          <stop offset="0" stopColor="#C6D0FF" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#C6D0FF" stopOpacity="0" />
         </radialGradient>
         <filter
           id={`apv-drop-${id}`}
@@ -579,7 +579,7 @@ function AutopilotMask() {
         <circle cx="304" cy="96" r="46" fill={g("iris")} />
         <path
           d="M238 70H370M238 83H370M238 109H370M238 122H370"
-          stroke="#67E8F9"
+          stroke="#C6D0FF"
           strokeOpacity="0.1"
           strokeWidth="1"
         />
@@ -588,7 +588,7 @@ function AutopilotMask() {
             cx="304"
             cy="96"
             r="36"
-            stroke="#67E8F9"
+            stroke="#C6D0FF"
             strokeOpacity="0.9"
             strokeWidth="1.6"
             strokeDasharray="2 9 26 9"
@@ -613,7 +613,7 @@ function AutopilotMask() {
             strokeWidth="1.6"
           />
         </g>
-        <circle cx="304" cy="96" r="7" fill="#67E8F9" filter={g("glow")} />
+        <circle cx="304" cy="96" r="7" fill="#C6D0FF" filter={g("glow")} />
         <circle cx="304" cy="96" r="3.4" fill="#fff" />
         <path d="M238 46H310L270 146H238Z" fill="#fff" fillOpacity="0.07" />
       </g>
@@ -627,7 +627,7 @@ function AutopilotMask() {
       <path
         d={tech}
         fill="none"
-        stroke="#67E8F9"
+        stroke="#C6D0FF"
         strokeOpacity="0.7"
         strokeWidth="1.2"
         strokeLinejoin="round"
@@ -640,8 +640,8 @@ function AutopilotMask() {
         strokeWidth="1.4"
         strokeLinecap="round"
       />
-      <circle cx="225" cy="76" r="5" fill="#22D3EE" filter={g("glow")} />
-      <circle cx="225" cy="76" r="2.4" fill="#CFFAFE" />
+      <circle cx="225" cy="76" r="5" fill="#ABB7FF" filter={g("glow")} />
+      <circle cx="225" cy="76" r="2.4" fill="#ECF0FF" />
       <circle cx="382" cy="96" r="2.2" fill="#4ADE80" />
     </svg>
   );
@@ -733,7 +733,7 @@ export function Callout({
   const pos = left
     ? { right: `calc(50% + ${gap})` }
     : { left: `calc(50% + ${gap})` };
-  const ink = dark ? "#fff" : "#202020";
+  const ink = dark ? "#fff" : "#10132e"; // lands as lavender white on the ink card
   const lineOpacity = dark ? 0.5 : 0.55;
 
   const wrapper = controlled

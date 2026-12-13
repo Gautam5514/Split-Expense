@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import toast from "@/lib/toast";
 import { GROUP_TYPES, CURRENCIES } from "@/lib/groupPresets";
 import GroupTypeIcon from "@/components/group/GroupTypeIcon";
+import { EXPENSE_CURRENCIES, timeZoneOptions } from "@/lib/fx";
 import { buildSettingsPayload, validateDefaultSplit, isLockedError } from "@/lib/groupSettingsPayload";
 
 const toInputDate = (d) => (d ? new Date(d).toISOString().slice(0, 10) : "");
@@ -27,6 +28,8 @@ export default function GroupSettingsModal({ group, hasExpenses: hasExpensesProp
   const [endDate, setEndDate] = useState(toInputDate(group.trip?.endDate));
   const [budget, setBudget] = useState(group.trip?.budget ?? "");
   const [currency, setCurrency] = useState(group.settings?.currency || "INR");
+  const [expenseCurrency, setExpenseCurrency] = useState(group.settings?.defaultExpenseCurrency || "");
+  const [tripTimezone, setTripTimezone] = useState(group.settings?.tripTimezone || "Asia/Kolkata");
   const [receiptRequired, setReceiptRequired] = useState(!!group.settings?.receiptRequired);
   const [joinApproval, setJoinApproval] = useState(!!group.settings?.joinApproval);
   const [splitType, setSplitType] = useState(ds.type || "equal");
@@ -50,6 +53,7 @@ export default function GroupSettingsModal({ group, hasExpenses: hasExpensesProp
     const body = buildSettingsPayload({
       locked: hasExpenses, receiptRequired, joinApproval, currency, splitType, weights, members, groupType,
       trip: { startDate, endDate, budget },
+      fx: { defaultExpenseCurrency: expenseCurrency || null, tripTimezone },
     });
 
     try {
@@ -180,12 +184,37 @@ export default function GroupSettingsModal({ group, hasExpenses: hasExpensesProp
             </section>
           )}
 
+          {groupType === "trip" && (
+            <section>
+              <p className={sectionTitle}>Trip currency</p>
+              <div className={`${card} p-4 space-y-3`}>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <span className={label}>Expenses mostly in</span>
+                    <select aria-label="Expense currency" value={expenseCurrency || currency} onChange={(e) => setExpenseCurrency(e.target.value)} className={inputCls}>
+                      {EXPENSE_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <span className={label}>Trip time zone</span>
+                    <select aria-label="Trip time zone" value={tripTimezone} onChange={(e) => setTripTimezone(e.target.value)} className={inputCls}>
+                      {timeZoneOptions(tripTimezone).map(([z, t]) => <option key={z} value={z}>{t}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Pre-selected when adding an expense; anyone can pick another. Balances and settle-ups stay in {currency}.
+                </p>
+              </div>
+            </section>
+          )}
+
           {/* Money */}
           <section>
             <p className={sectionTitle}>Money</p>
             {hasExpenses ? (
               <div className={`${card} divide-y divide-border`} data-testid="split-locked">
-                {row("Currency", currency)}
+                {row("Settle in", currency)}
                 {row("Default split", splitName)}
                 {splitType !== "equal" && members.map((m) => (
                   <div key={m._id} className="flex items-center gap-3 px-4 py-2.5 bg-background/40">
@@ -199,8 +228,8 @@ export default function GroupSettingsModal({ group, hasExpenses: hasExpensesProp
             ) : (
               <div className={`${card} p-4 space-y-5`}>
                 <div>
-                  <span className={label}>Currency</span>
-                  <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={inputCls}>
+                  <span className={label}>Settle in</span>
+                  <select aria-label="Settle in" value={currency} onChange={(e) => setCurrency(e.target.value)} className={inputCls}>
                     {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>

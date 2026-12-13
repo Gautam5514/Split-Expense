@@ -19,12 +19,12 @@ const Globe = dynamic(() => import("./Globe"), { ssr: false });
 /* CONTENT — edit text freely, layout adapts                           */
 /* ------------------------------------------------------------------ */
 const FEATURES = [
-  { num: "01", title: "Group Expense Log", desc: "Create groups with friends and track every shared expense in one clean timeline.", img: "/logs.webp" },
-  { num: "02", title: "Smart Split Engine", desc: "Split equally, by percentage, shares or exact amounts — settled in one tap.", img: "/split.webp" },
-  { num: "03", title: "OCR Receipt Scan", desc: "Scan any receipt and SplitEase auto-fills items, amounts and taxes instantly.", img: "/ocr.webp" },
-  { num: "04", title: "Settle Chat", desc: "Talk and split costs in real time — every payment lives inside the conversation.", img: "/settlechat.webp" },
-  { num: "05", title: "Balance Dashboard", desc: "See who owes whom at a glance, with monthly insights and spending trends.", img: "/balancedashboard.webp" },
-  { num: "06", title: "Groups At A Glance", desc: "Manage every expense group View members, balances, and activity instantly.", img: "/groupglance.webp" },
+  { num: "01", title: "Group Expense Log", desc: "Create groups with friends and track every shared expense in one clean timeline.", img: "/showcase-diagrams/expense-log.webp" },
+  { num: "02", title: "Smart Split Engine", desc: "Split equally, by percentage, shares or exact amounts — settled in one tap.", img: "/showcase-diagrams/smart-split.webp" },
+  { num: "03", title: "OCR Receipt Scan", desc: "Scan any receipt and SplitEase auto-fills items, amounts and taxes instantly.", img: "/showcase-diagrams/receipt-scan.webp" },
+  { num: "04", title: "Settle Chat", desc: "Talk and split costs in real time — every payment lives inside the conversation.", img: "/showcase-diagrams/settle-chat.webp" },
+  { num: "05", title: "Balance Dashboard", desc: "See who owes whom at a glance, with monthly insights and spending trends.", img: "/showcase-diagrams/balance-dashboard.webp" },
+  { num: "06", title: "Groups At A Glance", desc: "Every group in one place. See members, balances, and recent activity at a glance.", img: "/showcase-diagrams/groups-glance.webp" },
 ];
 
 /* shared card width for every flying card */
@@ -35,7 +35,7 @@ const CARD_W = "w-[min(78vw,310px)] md:w-[min(23vw,360px)]"; // sized so top "+"
 /* ------------------------------------------------------------------ */
 function CardBody({ feature, widthClass = CARD_W }) {
   return (
-    <div className={`${widthClass} bg-zinc-100 p-4 text-black shadow-[0_30px_90px_-15px_rgba(0,0,0,0.85)] md:p-5`}>
+    <div className={`${widthClass} landing-keep-dark showcase-card bg-zinc-100 p-4 text-black shadow-[0_30px_90px_-15px_rgba(0,0,0,0.85)] md:p-5`}>
       {/* header: dot-grid + rule */}
       <div className="mb-4 flex items-center gap-3">
         <div className="grid grid-cols-3 gap-[3px]">
@@ -47,7 +47,7 @@ function CardBody({ feature, widthClass = CARD_W }) {
       </div>
 
       {/* SQUARE panel — every card shows the same-sized image */}
-      <div className="relative aspect-square overflow-hidden rounded-sm bg-zinc-900">
+      <div className="relative aspect-square overflow-hidden rounded-sm bg-[#f8f4ee]">
         <Image
           src={feature.img}
           alt={feature.title}
@@ -131,7 +131,7 @@ function FeatureCard({ feature, index, total, progress, reduced }) {
             {CORNERS.map((pos) => (
               <span
                 key={pos}
-                className={`absolute ${pos} select-none text-3xl font-thin leading-none text-white transition-transform duration-[900ms] ease-linear group-hover:rotate-[360deg]`}
+                className={`absolute ${pos} landing-keep-dark select-none text-3xl font-thin leading-none text-[color:var(--lp-plus,#fff)] transition-transform duration-[900ms] ease-linear group-hover:rotate-[360deg]`}
               >
                 +
               </span>
@@ -163,7 +163,7 @@ export default function ShowcaseSection() {
       <section
         ref={ref}
         aria-label="SplitEase features showcase"
-        className="relative hidden bg-black md:block"
+        className="showcase-sec relative hidden bg-black md:block"
         style={{ height: `${(total + 2) * 100}vh` }} // +1 globe-only intro, +1 outro
       >
         <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
@@ -218,7 +218,7 @@ function MobileShowcase({ reduced }) {
   return (
     <section
       aria-label="SplitEase features showcase"
-      className="relative overflow-hidden bg-black md:hidden"
+      className="showcase-sec relative overflow-hidden bg-black md:hidden"
     >
       {/* subtle ambient glow instead of the heavy canvas globe */}
       <div
@@ -226,15 +226,16 @@ function MobileShowcase({ reduced }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(120% 55% at 50% 14%, rgba(34,211,238,0.08), transparent 55%)",
+            "radial-gradient(120% 55% at 50% 14%, rgba(171,183,255,0.08), transparent 55%)",
         }}
       />
 
-      <div className="relative px-5 py-16">
+      <div className="relative mx-auto max-w-[440px] px-4 py-12">
         {/* card stage — fixed min-height so the arrows never jump */}
         <div
           className="relative flex w-full items-center justify-center"
-          style={{ minHeight: "calc(84vw + 168px)" }}
+          aria-roledescription="carousel"
+          aria-label="Feature illustrations"
         >
           <AnimatePresence custom={dir} mode="wait" initial={false}>
             <motion.div
@@ -251,24 +252,42 @@ function MobileShowcase({ reduced }) {
             </motion.div>
           </AnimatePresence>
 
-          {/* arrows sit ON the left & right edges of the card */}
+        </div>
+
+        <div className="mt-6 flex items-center justify-center gap-5">
           <button
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous feature"
-            className="absolute left-1 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition active:scale-90"
+            className="landing-keep-dark showcase-arrow flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition active:scale-90"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
+          {/* Each dot's tap area is 32x44 and they touch each other; the dots are spaced as before (32px apart). */}
+          <div className="flex items-center" aria-label="Choose a feature">
+            {FEATURES.map((item, i) => (
+              <button
+                key={item.num}
+                type="button"
+                onClick={() => setSlide([i, i > index ? 1 : -1])}
+                aria-label={`Show ${item.title}`}
+                aria-pressed={i === index}
+                className="flex h-11 w-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#7466d7]"
+              >
+                <span className={`h-2 rounded-full transition-all ${i === index ? "w-5 bg-[#7466d7]" : "w-2 bg-[#7466d7]/30"}`} />
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => go(1)}
             aria-label="Next feature"
-            className="absolute right-1 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition active:scale-90"
+            className="landing-keep-dark showcase-arrow flex h-11 w-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition active:scale-90"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
+        <p aria-live="polite" className="mt-3 text-center text-xs text-[#8b80bd]">{index + 1} / {total} · {feature.title}</p>
       </div>
     </section>
   );

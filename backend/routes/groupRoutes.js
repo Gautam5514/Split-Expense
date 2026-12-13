@@ -43,6 +43,7 @@ import {
   deleteRecurring,
 } from "../controllers/groupExtrasController.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
+import { quoteFx } from "../controllers/fxController.js";
 
 const router = express.Router();
 
@@ -101,6 +102,16 @@ router.delete("/:groupId/photo", authMiddleware, removeGroupPhoto);
 
 // Group-type features: settings, type card summary, recurring bills
 router.patch("/:groupId/settings", authMiddleware, updateGroupSettings);
+// Multi-currency: price a bill before saving it (see services/fxService.js).
+const fxQuoteLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `user:${req.user?.id}`,
+  message: { message: "Too many rate lookups. Please try again shortly." },
+});
+router.post("/:groupId/fx/quote", authMiddleware, fxQuoteLimiter, quoteFx);
 router.get("/:groupId/summary", authMiddleware, getGroupSummary);
 router.get("/:groupId/recurring", authMiddleware, listRecurring);
 router.post("/:groupId/recurring", authMiddleware, createRecurring);

@@ -6,7 +6,9 @@ const OpenSSFBadge = () => (
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Verify Split-Expense on OpenSSF Best Practices"
-    className="group mt-1 inline-flex w-fit items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 transition-all duration-300 hover:border-cyan-400/30 hover:bg-cyan-400/[0.05]"
+    // Phones: the badge sits above its caption. Side by side they are wider than the
+    // column, which squeezed the caption into a sliver and pushed the page sideways.
+    className="group mt-1 inline-flex w-fit max-w-full flex-col items-start gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 transition-all duration-300 hover:border-cyan-400/30 hover:bg-cyan-400/[0.05] sm:flex-row sm:items-center sm:gap-3"
   >
     <img
       src="https://www.bestpractices.dev/projects/14650/badge"
@@ -14,7 +16,7 @@ const OpenSSFBadge = () => (
       width="130"
       height="26"
       loading="lazy"
-      className="h-[26px] w-auto"
+      className="h-[26px] w-auto max-w-full object-contain object-left"
     />
     <span className="text-xs leading-tight text-white/50 transition-colors group-hover:text-white/70">
       Live status, verified by OpenSSF - click to view our public checklist

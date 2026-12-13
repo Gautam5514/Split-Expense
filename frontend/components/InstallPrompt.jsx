@@ -105,9 +105,9 @@ export default function InstallPrompt() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 60 }}
           transition={{ type: "spring", stiffness: 320, damping: 30 }}
-          className="fixed inset-x-3 bottom-20 z-[70] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[360px]"
+          className="fixed inset-x-3 bottom-[96px] z-[70] sm:inset-x-auto sm:bottom-[104px] sm:right-6 sm:w-[360px]"
         >
-          <div className="flex items-center gap-3 rounded-2xl border border-border bg-card/95 backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.35)] p-2.5">
+          <div className="landing-keep-dark install-prompt flex items-center gap-3 rounded-2xl border border-border bg-card/95 backdrop-blur-xl shadow-[0_16px_48px_rgba(0,0,0,0.35)] p-2.5">
             <BrandLogo
               alt=""
               className="w-9 h-9 rounded-lg border border-border shrink-0"
@@ -129,7 +129,7 @@ export default function InstallPrompt() {
             {mode === "native" && (
               <button
                 onClick={install}
-                className="shrink-0 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold px-3.5 py-2 transition cursor-pointer"
+                className="install-prompt-btn shrink-0 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold px-3.5 py-2 transition cursor-pointer"
               >
                 Install
               </button>
@@ -138,7 +138,7 @@ export default function InstallPrompt() {
             <button
               onClick={dismiss}
               aria-label="Dismiss install prompt"
-              className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+              className="install-prompt-x shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
             >
               <X size={14} />
             </button>

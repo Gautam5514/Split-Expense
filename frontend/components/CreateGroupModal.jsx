@@ -18,6 +18,7 @@ import {
   GROUP_TYPES, PRIMARY_GROUP_TYPES, groupTypeMeta, suggestGroupName, CURRENCIES,
 } from "@/lib/groupPresets";
 import { webShareLink } from "@/lib/inviteCode";
+import { EXPENSE_CURRENCIES, timeZoneOptions, browserTimeZone } from "@/lib/fx";
 
 // New groups are Roommates unless the user picks something else.
 const DEFAULT_TYPE = "roommate";
@@ -51,7 +52,9 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [budget, setBudget] = useState("");
-  const [currency, setCurrency] = useState("INR");
+  const [currency, setCurrency] = useState("INR"); // settle in
+  const [expenseCurrency, setExpenseCurrency] = useState(""); // "" = same as settle-in
+  const [tripTimezone, setTripTimezone] = useState(() => browserTimeZone() || "Asia/Kolkata");
   const [receiptRequired, setReceiptRequired] = useState(false);
   const [splitMode, setSplitMode] = useState("equal"); // "equal" | "shares"
   const [shares, setShares] = useState({}); // { "me" | "u:<id>": number }
@@ -68,7 +71,7 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
   const reset = () => {
     setStep(0); setType(null); setName(""); setNameError(""); setIcon(null);
     setShowAllIcons(false); setPhoto(null); setStartDate(""); setEndDate("");
-    setBudget(""); setCurrency("INR"); setReceiptRequired(false); setSplitMode("equal"); setShares({});
+    setBudget(""); setCurrency("INR"); setExpenseCurrency(""); setTripTimezone(browserTimeZone() || "Asia/Kolkata"); setReceiptRequired(false); setSplitMode("equal"); setShares({});
     setSelected([]); setCreating(false); setCreated(null); setJoinLink("");
   };
 
@@ -131,6 +134,10 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
         body.trip = { startDate: startDate || null, endDate: endDate || null, budget: budget || null };
       }
       if (type === "trip" || type === "business") body.settings = { currency };
+      if (type === "trip") {
+        body.settings.tripTimezone = tripTimezone || null;
+        if (expenseCurrency && expenseCurrency !== currency) body.settings.defaultExpenseCurrency = expenseCurrency;
+      }
       if (type === "business") body.settings = { ...body.settings, receiptRequired };
       // How expenses are split is decided here, once - not on every expense.
       if (splitMode === "shares") body.settings = { ...body.settings, defaultSplit: { type: "shares", weights: [] } };
@@ -356,13 +363,35 @@ export default function CreateGroupModal({ isOpen, onClose, onCreated }) {
                         <input type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} className={field} aria-label="End date" />
                       </div>
                     </div>
-                    <div>
-                      <p className={`${label} mb-2`}>Budget <span className="normal-case tracking-normal">· optional</span></p>
-                      <div className="flex gap-2">
-                        <select value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="Currency"
-                          className="h-11 w-[84px] shrink-0 rounded-xl bg-muted/60 px-3 text-sm font-medium text-foreground border border-transparent focus:outline-none focus:border-primary/40 cursor-pointer">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <p className={`${label} mb-2`}>Settle in</p>
+                        <select value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="Settle in"
+                          className={`${field} cursor-pointer`}>
                           {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
+                      </div>
+                      <div>
+                        <p className={`${label} mb-2`}>Expenses mostly in</p>
+                        <select value={expenseCurrency || currency} onChange={(e) => setExpenseCurrency(e.target.value)} aria-label="Expense currency"
+                          className={`${field} cursor-pointer`}>
+                          {EXPENSE_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                      </div>
+                      <p className="col-span-2 text-[11px] text-muted-foreground -mt-0.5">
+                        Everyone settles in {currency}. Bills can be added in any currency and are converted when saved.
+                      </p>
+                    </div>
+                    <div>
+                      <p className={`${label} mb-2`}>Trip time zone</p>
+                      <select value={tripTimezone} onChange={(e) => setTripTimezone(e.target.value)} aria-label="Trip time zone"
+                        className={`${field} cursor-pointer`}>
+                        {timeZoneOptions(tripTimezone).map(([z, text]) => <option key={z} value={z}>{text}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <p className={`${label} mb-2`}>Budget <span className="normal-case tracking-normal">· optional · {currency}</span></p>
+                      <div className="flex gap-2">
                         <input type="number" inputMode="decimal" min="0" value={budget} placeholder="15,000"
                           onChange={(e) => setBudget(e.target.value)} className={`${field} flex-1 min-w-0`} aria-label="Budget" />
                       </div>

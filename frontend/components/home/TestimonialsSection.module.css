@@ -1,0 +1,36 @@
+/* Two rows of quote cards that drift in opposite directions behind the phone.
+   Each track holds the list twice, so sliding it by half its width loops cleanly. */
+.rows {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  overflow: hidden;
+}
+.track {
+  display: flex;
+  width: max-content;
+  animation: drift 70s linear infinite;
+  will-change: transform;
+}
+.trackReverse { animation-direction: reverse; animation-duration: 80s; }
+.group { display: flex; gap: 20px; padding-right: 20px; }
+@media (hover: hover) {
+  .rows:hover .track { animation-play-state: paused; }
+}
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+  .rows { overflow-x: auto; }
+}
+
+/* Story bar fills while its story is showing; the quote eases in. */
+.bar { width: 0; animation: fill linear forwards; }
+@keyframes fill { from { width: 0; } to { width: 100%; } }
+.storyIn { animation: storyIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes storyIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bar { animation: none; width: 100%; }
+  .storyIn { animation: none; }
+}

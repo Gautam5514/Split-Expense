@@ -17,7 +17,13 @@ const groupSchema = new mongoose.Schema(
       public_id: { type: String, default: "" },
     },
     settings: {
+      // Settlement currency: every balance and settle-up is in this.
       currency: { type: String, default: "INR" },
+      // Pre-selected currency in Add Expense (e.g. THB on a Thailand trip).
+      // null = the settlement currency. Can change any time.
+      defaultExpenseCurrency: { type: String, default: null },
+      // The trip's calendar: "today" and expense dates are read in this zone.
+      tripTimezone: { type: String, default: null },
       // Pre-selected split in the Add Expense sheet (e.g. rent 2:1:1).
       defaultSplit: {
         type: { type: String, enum: DEFAULT_SPLIT_TYPES, default: "equal" },

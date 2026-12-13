@@ -34,7 +34,8 @@ function AndroidMark() {
 /* The assistants the MCP server connects to, as a small overlapping stack. */
 const AI_MARKS = [
   { src: "/mcp/claude.png", name: "Claude" },
-  { src: "/mcp/chatgpt.png", name: "ChatGPT" },
+  // plain white mark: `mono` lets it turn dark with the page on the white look
+  { src: "/mcp/chatgpt.png", name: "ChatGPT", mono: true },
   { src: "/mcp/gemini.png", name: "Gemini" },
 ];
 function AiMarks() {
@@ -49,7 +50,7 @@ function AiMarks() {
             background: "#0b0e11", border: "1px solid #ffffff1f", marginLeft: i ? -7 : 0, position: "relative", zIndex: AI_MARKS.length - i,
           }}
         >
-          <img src={m.src} alt="" width={14} height={14} style={{ objectFit: "contain" }} />
+          <img src={m.src} alt="" width={14} height={14} className={m.mono ? "landing-flip" : undefined} style={{ objectFit: "contain" }} />
         </span>
       ))}
     </span>
@@ -88,9 +89,14 @@ export default function FeaturesMenu() {
   }, []);
 
   const close = () => { clearTimeout(timer.current); setOpen(false); };
+  // Hover opens the menu for a mouse only. A tap on a touch screen also sends
+  // mouse-enter just before its click: that opened the menu and the click then
+  // closed it, so the first tap on a phone did nothing.
+  const hoverIn = (event) => { if (event.pointerType !== "mouse") return; clearTimeout(timer.current); setOpen(true); };
+  const hoverOut = (event) => { if (event.pointerType !== "mouse") return; if (!ref.current?.contains(document.activeElement)) timer.current = setTimeout(() => setOpen(false), 160); };
   return <div ref={ref} className={styles.root}
-    onMouseEnter={() => { clearTimeout(timer.current); setOpen(true); }}
-    onMouseLeave={() => { if (!ref.current?.contains(document.activeElement)) timer.current = setTimeout(() => setOpen(false), 160); }}
+    onPointerEnter={hoverIn}
+    onPointerLeave={hoverOut}
     onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}>
     <button ref={triggerRef} type="button" aria-expanded={open} aria-controls="features-navigation"
       onClick={() => { clearTimeout(timer.current); setOpen((value) => !value); }}

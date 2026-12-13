@@ -13,6 +13,7 @@ import { motion } from "framer-motion";
 import { Plus, ArrowUpRight, Zap, Shield, Smartphone, Star } from "lucide-react";
 import BlogCover from "@/components/blog/BlogCover";
 import { PlayStoreButton } from "@/components/PlayStoreLink";
+import { toIndigo } from "@/lib/indigoAccent";
 
 // Same surface recipe as HowItWorksSection: inline styles so the cards always
 // paint with clear contrast against the black field.
@@ -38,6 +39,7 @@ function DotGrid() {
       {Array.from({ length: 9 }).map((_, i) => (
         <span
           key={i}
+          className="blog-dot"
           style={{ width: 3, height: 3, borderRadius: 9999, backgroundColor: "rgba(255,255,255,0.4)" }}
         />
       ))}
@@ -61,8 +63,8 @@ function TechnicalBar({ label }) {
       <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.25em] whitespace-nowrap text-cyan-400">
         {label}
       </span>
-      <span className="flex-1 h-px" style={{ backgroundColor: "rgba(255,255,255,0.1)" }} />
-      <span className="flex items-center justify-center w-6 h-6 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.15)" }}>
+      <span className="blog-rule flex-1 h-px" style={{ backgroundColor: "rgba(255,255,255,0.1)" }} />
+      <span className="blog-ring flex items-center justify-center w-6 h-6 rounded-full" style={{ border: "1px solid rgba(255,255,255,0.15)" }}>
         <Plus size={12} style={{ color: "rgba(255,255,255,0.4)" }} />
       </span>
     </div>
@@ -73,12 +75,12 @@ function TechnicalBar({ label }) {
 function ReadPill({ children, accent }) {
   return (
     <span
-      className="inline-flex items-center gap-2 rounded-full pl-4 pr-2.5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-white"
+      className="blog-read inline-flex items-center gap-2 rounded-full pl-4 pr-2.5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] text-white"
       style={{ backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.15)" }}
     >
       {children}
       <span
-        className="flex items-center justify-center w-5 h-5 rounded-full transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="blog-read-dot flex items-center justify-center w-5 h-5 rounded-full transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         style={{ backgroundColor: accent }}
       >
         <ArrowUpRight className="w-3 h-3" strokeWidth={3} style={{ color: "#050506" }} />
@@ -94,7 +96,7 @@ export default function BlogPageContent({ featured, posts }) {
   );
   const [active, setActive] = useState("All");
   const shown = active === "All" ? posts : posts.filter((p) => p.category === active);
-  const featuredAccent = featured.cover?.c1 || "#0891B2";
+  const featuredAccent = toIndigo(featured.cover?.c1 || "#767AC7");
 
   return (
     <div className="relative bg-[#030303] text-white">
@@ -136,14 +138,14 @@ export default function BlogPageContent({ featured, posts }) {
             <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-cyan-400">
               Featured guide
             </span>
-            <span className="flex-1 h-px" style={{ backgroundColor: "rgba(255,255,255,0.12)" }} />
-            <span className="font-mono text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.35)" }}>01</span>
+            <span className="blog-rule flex-1 h-px" style={{ backgroundColor: "rgba(255,255,255,0.12)" }} />
+            <span className="blog-meta font-mono text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.35)" }}>01</span>
           </div>
 
           <div className="grid gap-5 md:grid-cols-[1.05fr_1fr]">
             {/* Cover stage — recessed thin-black, like the landing image stages */}
             <div
-              className="relative overflow-hidden rounded-sm"
+              className="blog-stage relative overflow-hidden rounded-sm"
               style={{ background: "#070809", border: STAGE_BORDER }}
             >
               <BlogCover post={featured} fill />
@@ -152,8 +154,8 @@ export default function BlogPageContent({ featured, posts }) {
             {/* Text block */}
             <div className="flex flex-col justify-center px-1 py-3 md:px-4 md:py-6">
               <span
-                className="font-mono text-[9.5px] font-extrabold uppercase tracking-widest"
-                style={{ color: featuredAccent === "#0891B2" ? "#22d3ee" : featuredAccent }}
+                className="blog-cat font-mono text-[9.5px] font-extrabold uppercase tracking-widest"
+                style={{ color: featuredAccent === "#767AC7" ? "#abb7ff" : featuredAccent }}
               >
                 {featured.category} · {featured.readTime}
               </span>
@@ -166,13 +168,13 @@ export default function BlogPageContent({ featured, posts }) {
                 {featured.description}
               </p>
               <div
-                className="mt-7 flex flex-wrap items-center justify-between gap-4 pt-5"
+                className="blog-foot mt-7 flex flex-wrap items-center justify-between gap-4 pt-5"
                 style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
               >
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.15em]" style={{ color: "rgba(255,255,255,0.35)" }}>
+                <span className="blog-meta font-mono text-[10px] font-bold uppercase tracking-[0.15em]" style={{ color: "rgba(255,255,255,0.35)" }}>
                   {featured.author || "SplitEase Team"} · <time dateTime={featured.date}>{formatDate(featured.date)}</time>
                 </span>
-                <ReadPill accent="#22d3ee">Read the guide</ReadPill>
+                <ReadPill accent="#abb7ff">Read the guide</ReadPill>
               </div>
             </div>
           </div>
@@ -210,7 +212,7 @@ export default function BlogPageContent({ featured, posts }) {
                 type="button"
                 onClick={() => setActive(cat)}
                 aria-pressed={isActive}
-                className={`rounded-full px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer ${
+                className={`tap-area-y rounded-full px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer ${
                   isActive
                     ? "border border-cyan-400/50 bg-cyan-400/10 text-cyan-300"
                     : "border border-white/10 bg-white/[0.03] text-white/45 hover:border-white/30 hover:text-white"
@@ -225,7 +227,7 @@ export default function BlogPageContent({ featured, posts }) {
         {/* Card grid — wider gaps leave room for the corner crosshairs */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-14">
           {shown.map((post, i) => {
-            const accent = post.cover?.c1 || "#0891B2";
+            const accent = toIndigo(post.cover?.c1 || "#767AC7");
             return (
               <motion.article
                 key={post.slug}
@@ -244,15 +246,15 @@ export default function BlogPageContent({ featured, posts }) {
                 {/* Card header: dot matrix · hairline · index */}
                 <div className="flex items-center gap-3.5 px-1 pt-1 pb-4">
                   <DotGrid />
-                  <span className="flex-1 h-px" style={{ backgroundColor: "rgba(255,255,255,0.12)" }} />
-                  <span className="font-mono text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.35)" }}>
+                  <span className="blog-rule flex-1 h-px" style={{ backgroundColor: "rgba(255,255,255,0.12)" }} />
+                  <span className="blog-meta font-mono text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.35)" }}>
                     {String(i + 2).padStart(2, "0")}
                   </span>
                 </div>
 
                 {/* Cover stage */}
                 <div
-                  className="relative overflow-hidden rounded-sm"
+                  className="blog-stage relative overflow-hidden rounded-sm"
                   style={{ background: "#070809", border: STAGE_BORDER }}
                 >
                   <BlogCover post={post} compact />
@@ -261,7 +263,7 @@ export default function BlogPageContent({ featured, posts }) {
                 {/* Text block */}
                 <div className="flex flex-col flex-1 px-1 pt-6">
                   <span
-                    className="font-mono text-[9.5px] font-extrabold uppercase tracking-widest"
+                    className="blog-cat font-mono text-[9.5px] font-extrabold uppercase tracking-widest"
                     style={{ color: accent }}
                   >
                     {post.category} · {post.readTime}
@@ -275,12 +277,12 @@ export default function BlogPageContent({ featured, posts }) {
                     {post.description}
                   </p>
                   <div
-                    className="mt-6 flex items-center justify-between gap-3 pt-4"
+                    className="blog-foot mt-6 flex items-center justify-between gap-3 pt-4"
                     style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
                   >
                     <time
                       dateTime={post.date}
-                      className="font-mono text-[10px] font-bold uppercase tracking-[0.15em]"
+                      className="blog-meta font-mono text-[10px] font-bold uppercase tracking-[0.15em]"
                       style={{ color: "rgba(255,255,255,0.35)" }}
                     >
                       {formatDate(post.date)}
@@ -301,8 +303,7 @@ export default function BlogPageContent({ featured, posts }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, ease: "easeOut" }}
-          className="relative overflow-hidden rounded-3xl border border-white/10 px-6 py-14 text-center sm:px-12 sm:py-20"
-          style={{ background: "linear-gradient(180deg, #0d0d0d 0%, #050505 100%)" }}
+          className="lp-panel relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(180deg,#0d0d0d_0%,#050505_100%)] px-6 py-14 text-center sm:px-12 sm:py-20"
         >
           {/* Faint warm light from above — quiet, not neon */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(255,255,255,0.05),transparent_70%)]" />
@@ -327,7 +328,7 @@ export default function BlogPageContent({ featured, posts }) {
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/register"
-                className="inline-block rounded-full bg-white px-9 py-3.5 text-sm sm:text-base font-bold text-black shadow-[0_4px_25px_rgba(255,255,255,0.18)] transition-all hover:scale-105 hover:bg-white/95 active:scale-95"
+                className="landing-indigo-button inline-block rounded-full bg-white px-9 py-3.5 text-sm sm:text-base font-bold text-black shadow-[0_4px_25px_rgba(255,255,255,0.18)] transition-all hover:scale-105 hover:bg-white/95 active:scale-95"
               >
                 Get Started For Free
               </Link>

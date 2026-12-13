@@ -50,7 +50,7 @@ export default function FeaturePageLayout({
     <div className="min-h-[100dvh] overflow-x-clip bg-[#030303] text-white">
       {/* Hero */}
       <header className="relative px-6 pb-20 pt-28 sm:pt-32">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(14,165,233,0.07)_0%,transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(147,137,244,0.07)_0%,transparent_70%)]" />
 
         <div className="relative mx-auto max-w-6xl">
           <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
@@ -84,7 +84,7 @@ export default function FeaturePageLayout({
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <Link
                   href="/register"
-                  className="clickable inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-black transition-transform duration-200 hover:scale-[1.03]"
+                  className="landing-indigo-button clickable inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-black transition-transform duration-200 hover:scale-[1.03]"
                 >
                   Get started for free
                   <ArrowRight size={16} />
@@ -165,7 +165,7 @@ export default function FeaturePageLayout({
               <Link
                 key={page.href}
                 href={page.href}
-                className="clickable inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-xs font-semibold text-white/60 transition-all duration-200 hover:border-cyan-400/30 hover:text-white"
+                className="clickable tap-area-y inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-xs font-semibold text-white/60 transition-all duration-200 hover:border-cyan-400/30 hover:text-white"
               >
                 {page.label}
                 <ArrowUpRight size={12} />

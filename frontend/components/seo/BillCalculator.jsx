@@ -19,8 +19,10 @@ export default function BillCalculator() {
   const each = grand / p;
   const fmt = (n) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+  // pointer-coarse:text-base: on a touch screen the fields are 16px. They take the
+  // label's 12px otherwise, and iOS Safari zooms the page for a field under 16px.
   const field =
-    "w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-white outline-none transition focus:border-white/30";
+    "w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-white outline-none transition focus:border-white/30 pointer-coarse:text-base";
 
   return (
     <div className="rounded-3xl border border-white/10 bg-[#0A0A0A] p-5 sm:p-7" id="calculator">

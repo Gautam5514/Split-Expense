@@ -76,7 +76,7 @@ export default function SearchIntentSection() {
         >
           <Link
             href="/register"
-            className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-all hover:scale-[1.03] hover:bg-cyan-100 hover:shadow-[0_0_30px_rgba(255,255,255,0.25)]"
+            className="landing-indigo-button inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-all hover:scale-[1.03] hover:bg-cyan-100 hover:shadow-[0_0_30px_rgba(255,255,255,0.25)]"
           >
             Start splitting for free <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -96,7 +96,9 @@ function ScenarioCard({ card, index }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.55, delay: index * 0.1, ease: "easeOut" }}
-      className="group relative mx-auto aspect-[2/3] w-full max-w-[26rem] overflow-hidden rounded-[28px] bg-[#0b0f14] ring-1 ring-inset ring-white/10 md:max-w-none"
+      // landing-keep-dark: on the white look the card keeps its real colours. Without it
+      // the black scrim below lands as a white fade over the lower half of the photo.
+      className="landing-keep-dark group relative mx-auto aspect-[2/3] w-full max-w-[26rem] overflow-hidden rounded-[28px] bg-[#0b0f14] ring-1 ring-inset ring-white/10 md:max-w-none"
     >
       <Image
         src={photo.src}

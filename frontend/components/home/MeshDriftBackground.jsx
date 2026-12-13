@@ -6,9 +6,9 @@ import styles from "./IntelligenceSection.module.css";
 
 const VERTEX = "attribute vec2 position; void main(){gl_Position=vec4(position,0.0,1.0);}";
 const COLORS = new Float32Array([
-  // dark base, then the site's cyan ramp: #a5f3fc, #22d3ee, #0891B2, #0E7490
-  .090, .090, .090, .647, .953, .988, .133, .827, .933,
-  .031, .569, .698, .055, .455, .565, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  // dark base, then the landing indigo ramp (cyan ramp remapped)
+  .09, .09, .09, .859, .887, 1, .672, .717, 1,
+  .463, .477, .781, .373, .381, .628, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ]);
 
 export default function MeshDriftBackground({ sectionRef, running, reduced }) {

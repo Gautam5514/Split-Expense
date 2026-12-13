@@ -94,12 +94,13 @@ export default async function SolutionPage({ params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
 
       <header className="relative px-4 pb-14 pt-28 text-center sm:px-6 sm:pt-36">
-        <div className="absolute inset-0 -z-0" style={{ background: "linear-gradient(180deg,#000 0%,#1a1816 100%)" }} />
+        {/* sol-hero-band: recoloured for the white + indigo look in app/globals.css */}
+        <div className="sol-hero-band absolute inset-0 -z-0" style={{ background: "linear-gradient(180deg,#000 0%,#1a1816 100%)" }} />
         <div className="relative mx-auto max-w-3xl">
           <nav aria-label="Breadcrumb" className="mb-6 flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
-            <Link href="/" className="hover:text-white">Home</Link>
+            <Link href="/" className="tap-area hover:text-white">Home</Link>
             <span aria-hidden>/</span>
-            <Link href="/solutions" className="hover:text-white">Solutions</Link>
+            <Link href="/solutions" className="tap-area hover:text-white">Solutions</Link>
             <span aria-hidden>/</span>
             <span className="text-white/70">{page.eyebrow}</span>
           </nav>
@@ -111,7 +112,7 @@ export default async function SolutionPage({ params }) {
             <Link href="/register" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-white/90">
               Start splitting free <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/downloadapp" className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/5">
+            <Link href="/downloadapp" className="lp-ghost-paper rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/5">
               Get the app
             </Link>
           </div>
@@ -153,7 +154,8 @@ export default async function SolutionPage({ params }) {
           <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#0A0A0A]">
             {page.faqs.map((f) => (
               <details key={f.q} className="group p-5">
-                <summary className="cursor-pointer list-none font-semibold marker:hidden">{f.q}</summary>
+                {/* -m-5 p-5: the whole row opens the answer, not only the line of text */}
+                <summary className="-m-5 cursor-pointer list-none p-5 font-semibold marker:hidden">{f.q}</summary>
                 <p className="mt-3 text-sm leading-relaxed text-white/60">{f.a}</p>
               </details>
             ))}

@@ -155,7 +155,7 @@ export default function HowItWorksPage() {
             />
             <motion.path
               d={snake.d}
-              stroke="#22d3ee"
+              stroke="#abb7ff"
               strokeOpacity="0.9"
               strokeWidth="2.5"
               strokeLinecap="round"
@@ -181,7 +181,7 @@ export default function HowItWorksPage() {
                   {/* Node: the stop on the road, centered on the card's top edge */}
                   <div
                     ref={(el) => { nodeRefs.current[i] = el; }}
-                    className="absolute -top-[1.4rem] left-1/2 z-10 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-cyan-400/50 bg-[#030303] font-mono text-xs font-bold text-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.25)]"
+                    className="absolute -top-[1.4rem] left-1/2 z-10 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-cyan-400/50 bg-[#030303] font-mono text-xs font-bold text-cyan-400 shadow-[0_0_20px_rgba(171,183,255,0.25)]"
                   >
                     0{i + 1}
                   </div>

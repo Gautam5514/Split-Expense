@@ -165,8 +165,8 @@ export default function Globe({ scrollProgress }) {
       R = s * 0.42;
       const c = W / 2;
       atmo = ctx.createRadialGradient(c, c, R * 0.15, c, c, R * 1.1);
-      atmo.addColorStop(0, "rgba(34,211,238,0.10)");
-      atmo.addColorStop(0.55, "rgba(34,211,238,0.035)");
+      atmo.addColorStop(0, "rgba(171,183,255,0.1)");
+      atmo.addColorStop(0.55, "rgba(171,183,255,0.035)");
       atmo.addColorStop(1, "rgba(0,0,0,0)");
     };
     size();
@@ -204,7 +204,7 @@ export default function Globe({ scrollProgress }) {
       ctx.fill();
       ctx.beginPath();
       ctx.arc(c, c, R, 0, TAU);
-      ctx.strokeStyle = "rgba(120,220,240,0.12)";
+      ctx.strokeStyle = "rgba(189,199,255,0.12)";
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -248,8 +248,8 @@ export default function Globe({ scrollProgress }) {
         // dots, and the offset drifts so they march from origin to destination.
         ctx.setLineDash([0, 7]);
         ctx.lineDashOffset = -now * 12;
-        ctx.strokeStyle = "rgba(34,211,238,0.16)"; ctx.lineWidth = 5; ctx.stroke(path);
-        ctx.strokeStyle = "rgba(150,240,255,0.9)"; ctx.lineWidth = 2; ctx.stroke(path);
+        ctx.strokeStyle = "rgba(171,183,255,0.16)"; ctx.lineWidth = 5; ctx.stroke(path);
+        ctx.strokeStyle = "rgba(214,221,255,0.9)"; ctx.lineWidth = 2; ctx.stroke(path);
         ctx.setLineDash([]);
 
         // travelling comet head (two cheap concentric discs, no shadow)
@@ -258,9 +258,9 @@ export default function Globe({ scrollProgress }) {
         const Zp = -pp.x * sin + pp.z * cos;
         if (Zp > 0) {
           const sx = c + (pp.x * cos + pp.z * sin) * R, sy = c + pp.y * R;
-          ctx.fillStyle = "rgba(70,210,240,0.35)";
+          ctx.fillStyle = "rgba(175,184,255,0.35)";
           ctx.beginPath(); ctx.arc(sx, sy, 4, 0, TAU); ctx.fill();
-          ctx.fillStyle = "rgba(190,248,255,0.9)";
+          ctx.fillStyle = "rgba(230,235,255,0.9)";
           ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, TAU); ctx.fill();
         }
       }
@@ -274,13 +274,13 @@ export default function Globe({ scrollProgress }) {
         const f = Z < 1 ? Z : 1;
 
         const ph = (now * 0.7 + i * 0.31) % 1;
-        ctx.strokeStyle = `rgba(56,221,245,${(1 - ph) * 0.5 * f})`;
+        ctx.strokeStyle = `rgba(183,194,255,${(1 - ph) * 0.5 * f})`;
         ctx.lineWidth = 1.3;
         ctx.beginPath(); ctx.arc(sx, sy, 3 + ph * 13, 0, TAU); ctx.stroke();
 
-        ctx.fillStyle = `rgba(34,211,238,${0.18 * f})`;
+        ctx.fillStyle = `rgba(171,183,255,${0.18 * f})`;
         ctx.beginPath(); ctx.arc(sx, sy, 6, 0, TAU); ctx.fill();
-        ctx.fillStyle = `rgba(120,235,255,${0.6 * f})`;
+        ctx.fillStyle = `rgba(205,213,255,${0.6 * f})`;
         ctx.beginPath(); ctx.arc(sx, sy, 2.8, 0, TAU); ctx.fill();
         ctx.fillStyle = `rgba(255,255,255,${0.95 * f})`;
         ctx.beginPath(); ctx.arc(sx, sy, 1.1, 0, TAU); ctx.fill();

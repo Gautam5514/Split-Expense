@@ -118,7 +118,7 @@ export default function ContactPage() {
 
         <Link
           href="/"
-          className="relative z-10 mb-8 inline-flex items-center gap-2 text-xs font-semibold text-white/50 transition-colors hover:text-white"
+          className="tap-area relative z-10 mb-8 inline-flex items-center gap-2 text-xs font-semibold text-white/50 transition-colors hover:text-white"
         >
           <ArrowLeft size={14} />
           Back to home
@@ -165,9 +165,12 @@ export default function ContactPage() {
                 <label className="block text-xs font-bold uppercase tracking-wider text-white/40">
                   Name
                   <input
+                    name="name"
+                    autoComplete="name"
+                    autoCapitalize="words"
                     value={form.name}
                     onChange={update("name")}
-                    className="mt-2 w-full rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm font-normal text-white outline-none transition placeholder:text-white/25 focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
+                    className="lp-field mt-2 w-full rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm pointer-coarse:text-base font-normal text-white outline-none transition placeholder:text-white/25 focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
                     placeholder="Your name"
                     required
                   />
@@ -176,9 +179,11 @@ export default function ContactPage() {
                   Email
                   <input
                     type="email"
+                    name="email"
+                    autoComplete="email"
                     value={form.email}
                     onChange={update("email")}
-                    className="mt-2 w-full rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm font-normal text-white outline-none transition placeholder:text-white/25 focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
+                    className="lp-field mt-2 w-full rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm pointer-coarse:text-base font-normal text-white outline-none transition placeholder:text-white/25 focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
                     placeholder="you@example.com"
                     required
                   />
@@ -190,9 +195,11 @@ export default function ContactPage() {
                   Phone <span className="normal-case text-white/25">(optional)</span>
                   <input
                     type="tel"
+                    name="phone"
+                    autoComplete="tel"
                     value={form.phone}
                     onChange={update("phone")}
-                    className="mt-2 w-full rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm font-normal text-white outline-none transition placeholder:text-white/25 focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
+                    className="lp-field mt-2 w-full rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm pointer-coarse:text-base font-normal text-white outline-none transition placeholder:text-white/25 focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
                     placeholder="+91 98765 43210"
                   />
                 </label>
@@ -202,7 +209,7 @@ export default function ContactPage() {
                     <select
                       value={form.subject}
                       onChange={update("subject")}
-                      className="w-full appearance-none rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm font-normal text-white outline-none transition focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
+                      className="lp-field w-full appearance-none rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm pointer-coarse:text-base font-normal text-white outline-none transition focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
                     >
                       {SUBJECTS.map((s) => (
                         <option key={s.value} value={s.value} className="bg-[#0B0B0F] text-white">
@@ -220,7 +227,7 @@ export default function ContactPage() {
                 <textarea
                   value={form.message}
                   onChange={update("message")}
-                  className="mt-2 min-h-40 w-full resize-y rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm font-normal leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
+                  className="lp-field mt-2 min-h-40 w-full resize-y rounded-lg border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm pointer-coarse:text-base font-normal leading-6 text-white outline-none transition placeholder:text-white/25 focus:border-cyan-400/50 focus:bg-white/[0.04] focus:ring-2 focus:ring-cyan-400/10"
                   placeholder="Describe the issue, group name, and anything you already tried."
                   required
                 />
@@ -248,7 +255,7 @@ export default function ContactPage() {
             <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0F] p-6">
               <Mail className="mb-3 h-5 w-5 text-cyan-400" />
               <h3 className="font-bold text-white">Email support</h3>
-              <a href="mailto:support@splitease.app" className="mt-2 block text-sm leading-6 text-white/50 hover:text-cyan-300">
+              <a href="mailto:support@splitease.app" className="tap-area mt-2 block text-sm leading-6 text-white/50 hover:text-cyan-300">
                 support@splitease.app
               </a>
             </div>

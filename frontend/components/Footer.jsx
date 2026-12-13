@@ -13,14 +13,14 @@ const TrustSeal = () => (
     <svg viewBox="0 0 48 48" className="relative h-11 w-11" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="sealRing" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#67e8f9" />
-          <stop offset="1" stopColor="#0e7490" />
+          <stop offset="0" style={{ stopColor: "var(--lp-67e8f9, #67e8f9)" }} />
+          <stop offset="1" style={{ stopColor: "var(--lp-0e7490, #0e7490)" }} />
         </linearGradient>
       </defs>
       <circle cx="24" cy="24" r="22" stroke="url(#sealRing)" strokeWidth="1.5" />
-      <circle cx="24" cy="24" r="18" fill="#0b141a" stroke="rgba(103,232,249,0.25)" strokeDasharray="1.5 2.5" />
-      <path d="M24 12l9 3.4v7.1c0 5.2-3.6 9.1-9 10.5-5.4-1.4-9-5.3-9-10.5v-7.1z" fill="url(#sealRing)" opacity=".18" stroke="#67e8f9" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M19.5 23.5l3.2 3.2 5.8-6.2" stroke="#67e8f9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="24" cy="24" r="18" strokeDasharray="1.5 2.5" className="fill-[#0b141a] [html.landing-light_&]:fill-[#06081d]" style={{ stroke: "color-mix(in srgb, var(--lp-67e8f9, #67e8f9) 25%, transparent)" }} />
+      <path d="M24 12l9 3.4v7.1c0 5.2-3.6 9.1-9 10.5-5.4-1.4-9-5.3-9-10.5v-7.1z" fill="url(#sealRing)" opacity=".18" strokeWidth="1.6" strokeLinejoin="round" style={{ stroke: "var(--lp-67e8f9, #67e8f9)" }} />
+      <path d="M19.5 23.5l3.2 3.2 5.8-6.2" style={{ stroke: "var(--lp-67e8f9, #67e8f9)" }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   </span>
 );
@@ -55,7 +55,7 @@ export default function Footer() {
       {/* Dark Subtle Top Ambient Shadow */}
       <div
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[120px] opacity-40"
-        style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(14,165,233,0.06) 0%, transparent 68%)" }}
+        style={{ background: "radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--lp-0ea5e9, #0ea5e9) 6%, transparent) 0%, transparent 68%)" }}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-8">
@@ -68,7 +68,7 @@ export default function Footer() {
             {/* Wordmark Logo */}
             <div className="flex items-center gap-2 mb-5">
               <div className="w-8 h-8 rounded-xl overflow-hidden border border-white/[0.08] flex items-center justify-center bg-white/[0.02] shrink-0">
-                <img src="/logo-icon-light.png" className="w-full h-full object-cover" alt="SplitEase Logo" />
+                <img src="/logo-icon-light-144.webp" className="w-full h-full object-cover" alt="SplitEase Logo" />
               </div>
               <span className="font-extrabold text-xl text-white tracking-tight">
                 splitease
@@ -112,17 +112,18 @@ export default function Footer() {
             {/* Social Icons Row */}
             <div className="flex items-center gap-3.5 mb-5">
               {[
-                { icon: <GithubIcon />, href: "https://github.com/Gautam5514" },
-                { icon: <XIcon />, href: "https://x.com/Gautamp5514" },
-                { icon: <InstagramIcon />, href: "https://www.instagram.com/gautamp5514/" },
-                { icon: <LinkedinIcon />, href: "https://www.linkedin.com/in/gautam-pandit-4b185224b/" }
+                { icon: <GithubIcon />, label: "GitHub", href: "https://github.com/Gautam5514" },
+                { icon: <XIcon />, label: "X", href: "https://x.com/Gautamp5514" },
+                { icon: <InstagramIcon />, label: "Instagram", href: "https://www.instagram.com/gautamp5514/" },
+                { icon: <LinkedinIcon />, label: "LinkedIn", href: "https://www.linkedin.com/in/gautam-pandit-4b185224b/" }
               ].map((social, i) => (
                 <a
                   key={i}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 sm:w-[30px] sm:h-[30px] flex items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.02] text-[#718096] hover:text-white hover:border-white/[0.2] hover:bg-white/[0.05] transition-all duration-300"
+                  aria-label={social.label}
+                  className="tap-area w-9 h-9 sm:w-[30px] sm:h-[30px] flex items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.02] text-[#718096] hover:text-white hover:border-white/[0.2] hover:bg-white/[0.05] transition-all duration-300"
                 >
                   {social.icon}
                 </a>
@@ -158,7 +159,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="inline-block py-2 text-[13px] text-[#8793a8] transition-all duration-200 hover:text-white sm:py-0 sm:text-xs sm:text-[#718096]"
+                      className="inline-block min-w-11 py-2 text-[13px] text-[#8793a8] transition-all duration-200 hover:text-white sm:min-w-0 sm:py-0 sm:text-xs sm:text-[#718096]"
                     >
                       {link.label}
                     </Link>
@@ -187,14 +188,14 @@ export default function Footer() {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block py-2 text-[13px] text-[#8793a8] transition-all duration-200 hover:text-white sm:py-0 sm:text-xs sm:text-[#718096]"
+                        className="inline-block min-w-11 py-2 text-[13px] text-[#8793a8] transition-all duration-200 hover:text-white sm:min-w-0 sm:py-0 sm:text-xs sm:text-[#718096]"
                       >
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="inline-block py-2 text-[13px] text-[#8793a8] transition-all duration-200 hover:text-white sm:py-0 sm:text-xs sm:text-[#718096]"
+                        className="inline-block min-w-11 py-2 text-[13px] text-[#8793a8] transition-all duration-200 hover:text-white sm:min-w-0 sm:py-0 sm:text-xs sm:text-[#718096]"
                       >
                         {link.label}
                       </Link>
@@ -220,7 +221,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="inline-block py-2 text-[13px] text-[#8793a8] transition-all duration-200 hover:text-white sm:py-0 sm:text-xs sm:text-[#718096]"
+                      className="inline-block min-w-11 py-2 text-[13px] text-[#8793a8] transition-all duration-200 hover:text-white sm:min-w-0 sm:py-0 sm:text-xs sm:text-[#718096]"
                     >
                       {link.label}
                     </Link>

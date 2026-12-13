@@ -3,7 +3,9 @@ import {
   EXPENSE_CATEGORIES,
   DEFAULT_SPLIT_TYPES,
   SUPPORTED_CURRENCIES,
+  EXPENSE_CURRENCIES,
 } from "./groupPresets.js";
+import { isValidTimeZone } from "./fxDates.js";
 import { isValidObjectId } from "../middleware/validate.js";
 
 const MAX_BUDGET = 99999999;
@@ -40,6 +42,20 @@ export const buildGroupSettingsUpdate = (body = {}, { memberIds = [] } = {}) => 
       if (!SUPPORTED_CURRENCIES.includes(settings.currency))
         return { error: "Unsupported currency.", field: "currency" };
       update["settings.currency"] = settings.currency;
+    }
+
+    if (settings.defaultExpenseCurrency !== undefined) {
+      const c = settings.defaultExpenseCurrency;
+      if (c !== null && c !== "" && !EXPENSE_CURRENCIES.includes(c))
+        return { error: "Unsupported currency.", field: "defaultExpenseCurrency" };
+      update["settings.defaultExpenseCurrency"] = c || null;
+    }
+
+    if (settings.tripTimezone !== undefined) {
+      const tz = settings.tripTimezone;
+      if (tz !== null && tz !== "" && !isValidTimeZone(tz))
+        return { error: "Unknown time zone.", field: "tripTimezone" };
+      update["settings.tripTimezone"] = tz || null;
     }
 
     if (settings.receiptRequired !== undefined)
@@ -154,7 +170,14 @@ export const unflatten = (flat) => {
  * Everything else (default split, currency, trip dates/budget, bill day)
  * would silently change what existing and future expenses mean.
  */
-export const EDITABLE_AFTER_EXPENSES = ["settings.receiptRequired", "settings.joinApproval"];
+export const EDITABLE_AFTER_EXPENSES = [
+  "settings.receiptRequired",
+  "settings.joinApproval",
+  // Only what Add Expense pre-selects / which calendar "today" is: neither
+  // changes a posted amount.
+  "settings.defaultExpenseCurrency",
+  "settings.tripTimezone",
+];
 
 export const SETTINGS_LOCKED_MESSAGE =
   "This can't be changed after the first expense is added. Only 'Receipt required' and 'Approve people who join by link' can still be changed.";

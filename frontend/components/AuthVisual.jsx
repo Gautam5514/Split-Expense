@@ -12,12 +12,17 @@ const people = [
 export default function AuthVisual({ mode = "login" }) {
   const isSignup = mode === "signup";
 
+  // landing-keep-dark: on the white + indigo look this panel stays the dark art
+  // panel it was designed as (real colours), next to the paper form.
   return (
-    <aside className="hidden lg:block lg:w-[52%] h-full relative overflow-hidden bg-[#030708] isolate">
+    <aside className="landing-keep-dark hidden lg:block lg:w-[52%] h-full relative overflow-hidden bg-[#030708] isolate">
+      {/* loading="lazy": this panel is hidden below 1024px, and a lazy image inside a
+          hidden block is not downloaded. Without it every phone fetched 1.4 MB for nothing. */}
       <motion.img
         src="/auth-network-v2.png"
         alt="A connected network representing effortless shared expenses"
-        className="absolute inset-0 h-full w-full object-cover object-center scale-[1.08]"
+        loading="lazy"
+        className="landing-indigo-art absolute inset-0 h-full w-full object-cover object-center scale-[1.08]"
         initial={{ opacity: 0, scale: 1.13 }}
         animate={{ opacity: 1, scale: 1.08 }}
         transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
@@ -29,7 +34,7 @@ export default function AuthVisual({ mode = "login" }) {
       <div className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#030607] via-[#030607]/75 to-transparent" />
 
       <div className="absolute left-10 right-10 top-9 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-white/45">
-        <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_#22d3ee]" /> Live balances</span>
+        <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_12px_#abb7ff]" /> Live balances</span>
         <span>Private &amp; secure</span>
       </div>
 

@@ -43,7 +43,7 @@ function ApplyForm({ job, onDone }) {
   };
 
   const inputCls =
-    "mt-1.5 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/20";
+    "lp-field mt-1.5 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/20";
   const labelCls = "text-xs font-bold uppercase tracking-wide text-white/40";
 
   return (
@@ -162,7 +162,7 @@ export default function CareersPage() {
                   ) : (
                     <button
                       onClick={() => setOpenJobId(openJobId === job._id ? null : job._id)}
-                      className="clickable inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-bold hover:bg-white/[0.08]"
+                      className="clickable tap-area-y inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-bold hover:bg-white/[0.08]"
                     >
                       {openJobId === job._id ? "Close" : "Apply"}
                       <ArrowRight size={13} />

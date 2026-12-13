@@ -145,7 +145,7 @@ export default function PlatformsPage() {
               </ul>
               <button
                 onClick={() => router.push(item.href)}
-                className="clickable mt-7 inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition-transform duration-200 hover:scale-[1.02] hover:bg-white/15"
+                className="lp-ghost clickable mt-7 inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition-transform duration-200 hover:scale-[1.02] hover:bg-white/15"
               >
                 {item.cta}
                 <ArrowRight size={15} />

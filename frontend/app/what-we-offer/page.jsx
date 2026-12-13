@@ -105,7 +105,7 @@ function StepText({ step, index, className = "" }) {
   );
 }
 
-const nodeClass = "flex h-14 w-14 items-center justify-center rounded-full border-2 border-cyan-300 bg-[#06222b] text-cyan-200 shadow-[0_0_26px_rgba(34,211,238,0.45)]";
+const nodeClass = "flex h-14 w-14 items-center justify-center rounded-full border-2 border-cyan-300 bg-[#1b1c30] text-cyan-200 shadow-[0_0_26px_rgba(171,183,255,0.45)]";
 
 function ReferJourney() {
   return (
@@ -127,9 +127,9 @@ function ReferJourney() {
       {/* desktop */}
       <div className="relative mx-auto my-[200px] hidden h-[400px] w-full max-w-[1100px] lg:block">
         <svg viewBox="0 0 1000 400" className="absolute inset-0 h-full w-full overflow-visible" preserveAspectRatio="none" aria-hidden="true" style={{ maskImage: ROAD_FADE, WebkitMaskImage: ROAD_FADE }}>
-          <path d={ROAD} fill="none" stroke="rgba(34,211,238,0.14)" strokeWidth="40" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          <path d={ROAD} fill="none" stroke="#071014" strokeWidth="34" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-          <path d={ROAD} fill="none" stroke="rgba(34,211,238,0.55)" strokeWidth="2" strokeDasharray="10 12" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d={ROAD} fill="none" stroke="rgba(171,183,255,0.14)" strokeWidth="40" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d={ROAD} fill="none" stroke="#071014" strokeWidth="34" strokeLinecap="round" vectorEffect="non-scaling-stroke" className="[html.landing-light_&]:stroke-[#06081d]" />
+          <path d={ROAD} fill="none" stroke="rgba(171,183,255,0.55)" strokeWidth="2" strokeDasharray="10 12" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
         {REFER_STEPS.map((step, i) => {
           const [sx, sy] = STOPS[i];
@@ -158,7 +158,7 @@ const METAL = [
   ["#f6c18d", "#cd7f32", "#6e3f14"], // bronze
   ["#f7f9fb", "#b9c3cd", "#5f6a75"], // silver
   ["#fff0ae", "#e6b84a", "#85600f"], // gold
-  ["#d9fbff", "#22d3ee", "#0b6a80"], // elite (brand cyan)
+  ["#f0f3ff", "#abb7ff", "#555991"], // elite (brand cyan)
 ];
 
 const starPath = (cx, cy, r) => {
@@ -187,12 +187,12 @@ function TierBadge({ level }) {
     <div className="relative h-16 w-16 transition-transform duration-700 group-hover:scale-110">
       {/* Resting state: one quiet cyan outline badge */}
       <svg viewBox="0 0 64 64" className="absolute inset-0 h-full w-full transition-opacity duration-700 group-hover:opacity-0" aria-hidden="true">
-        <polygon points={hex} fill="none" stroke="rgba(34,211,238,0.45)" strokeWidth="1.4" strokeLinejoin="round" />
-        <polygon points={innerHex} fill="rgba(34,211,238,0.06)" stroke="rgba(34,211,238,0.25)" strokeWidth="1" strokeLinejoin="round" />
+        <polygon points={hex} fill="none" stroke="rgba(171,183,255,0.45)" strokeWidth="1.4" strokeLinejoin="round" />
+        <polygon points={innerHex} fill="rgba(171,183,255,0.06)" stroke="rgba(171,183,255,0.25)" strokeWidth="1" strokeLinejoin="round" />
         {level < 3 ? (
-          EMBLEM[level].map(([cx, cy, r], k) => <path key={k} d={starPath(cx, cy, r)} fill="rgba(34,211,238,0.7)" />)
+          EMBLEM[level].map(([cx, cy, r], k) => <path key={k} d={starPath(cx, cy, r)} fill="rgba(171,183,255,0.7)" />)
         ) : (
-          <path d="M20 40 L22 25 L28 32 L32 22 L36 32 L42 25 L44 40 Z" fill="rgba(34,211,238,0.7)" />
+          <path d="M20 40 L22 25 L28 32 L32 22 L36 32 L42 25 L44 40 Z" fill="rgba(171,183,255,0.7)" />
         )}
       </svg>
       {/* Hover state: full metal medal fades in */}
@@ -243,7 +243,7 @@ function TierLadder() {
               style={{ "--tc": TIER_RGB[i] }}
               className={`group relative flex flex-col overflow-hidden rounded-2xl border p-6 transition-[border-color,box-shadow] duration-700 hover:border-[rgb(var(--tc)/0.6)] hover:shadow-[0_20px_60px_-20px_rgb(var(--tc)/0.45)] ${STEP_H[i]} ${
                 tier.featured
-                  ? "border-cyan-400/45 bg-gradient-to-b from-cyan-500/[0.12] via-[#06141a] to-[#06100f] shadow-[0_0_50px_-10px_rgba(34,211,238,0.35)]"
+                  ? "border-cyan-400/45 bg-gradient-to-b from-cyan-500/[0.12] via-[#06141a] to-[#06100f] shadow-[0_0_50px_-10px_rgba(171,183,255,0.35)]"
                   : "border-white/[0.08] bg-gradient-to-b from-white/[0.04] to-[#0A0A0E]"
               }`}
             >
@@ -254,7 +254,7 @@ function TierLadder() {
                 style={{ background: "linear-gradient(to top, rgb(var(--tc) / 0.30), rgb(var(--tc) / 0.12) 55%, rgb(var(--tc) / 0.04))" }}
               />
               {/* faint rising lines, denser on higher tiers */}
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(34,211,238,0.07) 0 1px, transparent 1px 22px)", WebkitMaskImage: "linear-gradient(to top, black, transparent 70%)", maskImage: "linear-gradient(to top, black, transparent 70%)" }} />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: "repeating-linear-gradient(0deg, rgba(171,183,255,0.07) 0 1px, transparent 1px 22px)", WebkitMaskImage: "linear-gradient(to top, black, transparent 70%)", maskImage: "linear-gradient(to top, black, transparent 70%)" }} />
 
               <div className="relative flex items-start justify-between">
                 <TierBadge level={i} />
@@ -345,7 +345,7 @@ export default function WhatWeOfferPage() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100"
                 style={{
-                  backgroundImage: `${plus("rgba(34,211,238,0.5)")}, radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(34,211,238,0.08), transparent 70%)`,
+                  backgroundImage: `${plus("rgba(171,183,255,0.5)")}, radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(171,183,255,0.08), transparent 70%)`,
                   backgroundSize: "28px 28px, 100% 100%",
                   backgroundPosition: "center, 0 0",
                   WebkitMaskImage: "radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), black, transparent 100%)",
@@ -355,10 +355,10 @@ export default function WhatWeOfferPage() {
               {/* soft fade so text stays readable over the pattern */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#0A0A0E] via-[#0A0A0E]/85 to-transparent" />
               {/* ghost outline number */}
-              <span aria-hidden="true" className="pointer-events-none absolute -right-1 -top-3 select-none font-mono text-[84px] font-bold leading-none text-transparent transition-all duration-500 [-webkit-text-stroke:1px_rgba(255,255,255,0.09)] group-hover:[-webkit-text-stroke:1px_rgba(34,211,238,0.28)]">0{i + 1}</span>
+              <span aria-hidden="true" className="pointer-events-none absolute -right-1 -top-3 select-none font-mono text-[84px] font-bold leading-none text-transparent transition-all duration-500 [-webkit-text-stroke:1px_rgba(255,255,255,0.09)] group-hover:[-webkit-text-stroke:1px_rgba(171,183,255,0.28)]">0{i + 1}</span>
 
               <div className="relative flex items-start justify-between gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20 transition-all duration-500 group-hover:bg-cyan-400/20 group-hover:text-cyan-200 group-hover:ring-cyan-300/40 group-hover:shadow-[0_0_18px_rgba(34,211,238,0.22)]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 ring-1 ring-cyan-500/20 transition-all duration-500 group-hover:bg-cyan-400/20 group-hover:text-cyan-200 group-hover:ring-cyan-300/40 group-hover:shadow-[0_0_18px_rgba(171,183,255,0.22)]">
                   <item.icon size={21} />
                 </span>
                 {item.soon && (
@@ -409,14 +409,10 @@ export default function WhatWeOfferPage() {
         <h2 className="font-serif-premium mx-auto max-w-xl text-3xl font-normal tracking-tight sm:text-4xl">
           Built for the whole table
         </h2>
-        <motion.img
-          src="/laptop.webp"
-          alt="Splitease on phone, tablet, and laptop"
-          {...fadeUp}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="mx-auto mt-12 w-full max-w-4xl"
-          style={{ maskImage: "radial-gradient(ellipse 78% 80% at center, black 50%, rgba(0,0,0,0.35) 80%, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse 78% 80% at center, black 50%, rgba(0,0,0,0.35) 80%, transparent 100%)" }}
-        />
+        {/* lp-plate (app/globals.css): edge fade on the dark page, a clean frame on the white look */}
+        <motion.div {...fadeUp} transition={{ duration: 0.8, ease: "easeOut" }} className="lp-plate lp-plate-lg mx-auto mt-12 w-full max-w-4xl">
+          <img src="/laptop.webp" alt="Splitease on phone, tablet, and laptop" width={1672} height={941} className="landing-indigo-art block h-auto w-full" />
+        </motion.div>
       </section>
 
       {/* CTA */}

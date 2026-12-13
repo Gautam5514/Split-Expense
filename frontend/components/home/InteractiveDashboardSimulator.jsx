@@ -42,8 +42,8 @@ const INR = new Intl.NumberFormat("en-IN", {
 
 // Initial Mock Data
 const INITIAL_GROUPS = [
-  { id: "goa", name: "Goa Trip", icon: "trip", type: "Trip", members: ["Felix", "Priya", "Alex", "Lily"], total: 12400, color: "#0891B2", status: "active" },
-  { id: "rent", name: "Monthly Rent", icon: "rent", type: "Roommates", members: ["Felix", "Lily", "Alex"], total: 45000, color: "#0E7490", status: "active" },
+  { id: "goa", name: "Goa Trip", icon: "trip", type: "Trip", members: ["Felix", "Priya", "Alex", "Lily"], total: 12400, color: "#767AC7", status: "active" },
+  { id: "rent", name: "Monthly Rent", icon: "rent", type: "Roommates", members: ["Felix", "Lily", "Alex"], total: 45000, color: "#5F61A0", status: "active" },
   { id: "lunch", name: "Office Lunch", icon: "food", type: "Business", members: ["Felix", "Priya", "Alex", "Lily", "Sam"], total: 3200, color: "#ec4899", status: "active" },
   { id: "movie", name: "Movie Night", icon: "movie", type: "Trip", members: ["Felix", "Lily", "Alex", "Priya"], total: 1800, color: "#f59e0b", status: "active" },
   { id: "diwali", name: "Diwali Dinner", icon: "dining", type: "Trip", members: ["Felix", "Priya", "Sam"], total: 0, color: "#10B981", status: "completed" },
@@ -221,7 +221,7 @@ export default function InteractiveDashboardSimulator() {
       type: "Trip",
       members: ["Felix", "Priya", "Alex"],
       total: 0,
-      color: ["#0891B2", "#0E7490", "#ec4899", "#f59e0b", "#10B981"][groups.length % 5],
+      color: ["#767AC7", "#5F61A0", "#ec4899", "#f59e0b", "#10B981"][groups.length % 5],
       pct: 0,
       status: "active"
     };
@@ -390,7 +390,7 @@ export default function InteractiveDashboardSimulator() {
     <div className="w-full relative">
 
       {/* DESKTOP VIEWPORT CHASSIS */}
-      <div className="hidden sm:block w-full rounded-2xl overflow-hidden border border-white/10 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.8)] bg-white/[0.02] backdrop-blur-xl relative select-none">
+      <div className="hidden sm:block w-full rounded-2xl overflow-hidden border border-white/10 shadow-[0_40px_80px_-30px_rgba(171,183,255,0.55)] bg-white/[0.02] backdrop-blur-xl relative select-none">
 
         {/* Browser top header */}
         <div className="flex items-center justify-between px-4 py-2.5 bg-white/5 backdrop-blur-md border-b border-white/10">
@@ -419,7 +419,7 @@ export default function InteractiveDashboardSimulator() {
           <aside className="w-[188px] lg:w-[208px] xl:w-[224px] flex-shrink-0 flex flex-col bg-[#111111] border-r border-white/[0.06]">
             <div className="h-14 px-4 flex items-center justify-between flex-shrink-0">
               <div className="flex items-center gap-2">
-                <img src="/logo-icon-light.png" className="w-7 h-7 object-contain" alt="SplitEase" />
+                <img src="/logo-icon-light-144.webp" className="w-7 h-7 object-contain" alt="SplitEase" />
                 <span className="text-[17px] font-medium tracking-wide">SplitEase</span>
               </div>
               <PanelLeft className="w-4 h-4 text-[#A1A1AA]" />
@@ -433,20 +433,31 @@ export default function InteractiveDashboardSimulator() {
                     key={id}
                     onClick={() => goTab(id)}
                     className={`h-10 rounded-full px-3.5 flex items-center gap-3 text-left transition-colors cursor-pointer ${
-                      isActive ? "bg-white/[0.06] text-[#F5F5F5] font-bold" : "text-[#A1A1AA] font-medium hover:bg-white/[0.035]"
+                      isActive ? "landing-keep-dark bg-gradient-to-r from-indigo-600 to-indigo-500 text-white font-bold shadow-[0_10px_22px_-12px_rgba(79,70,229,0.95)]" : "text-[#A1A1AA] font-medium hover:bg-white/[0.035]"
                     }`}
                   >
                     <Icon className="w-[17px] h-[17px] shrink-0" strokeWidth={1.75} />
                     <span className="text-[13px] flex-1">{label}</span>
-                    {isActive && <ChevronRight className="w-3.5 h-3.5 text-[#A1A1AA]" />}
+                    {isActive && <ChevronRight className="w-3.5 h-3.5 text-white/80" />}
                   </button>
                 );
               })}
             </nav>
 
+            <div className="px-3 pt-3">
+              <div className="landing-keep-dark relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#eef0ff] via-[#f5efff] to-[#fdf0f7] p-3 ring-1 ring-indigo-100">
+                <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-violet-300/40 blur-xl" />
+                <span className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-[0_6px_14px_-6px_rgba(79,70,229,0.8)]">
+                  <Sparkles className="w-3.5 h-3.5" />
+                </span>
+                <p className="relative mt-2 text-[11.5px] font-bold text-[#14142b] leading-tight">Autopilot saved 6 transfers</p>
+                <p className="relative mt-0.5 text-[10px] text-[#6b6b85] leading-snug">Goa Trip settles in 2 payments.</p>
+                <button onClick={() => goTab("ai")} className="relative mt-2 w-full rounded-lg bg-white py-1.5 text-[10.5px] font-bold text-indigo-600 ring-1 ring-indigo-100 hover:bg-indigo-600 hover:text-white transition cursor-pointer">Settle smart</button>
+              </div>
+            </div>
             <div className="p-3">
               <div className="flex items-center gap-2.5 rounded-2xl p-2 hover:bg-white/[0.035] transition-colors">
-                <div className="w-8 h-8 rounded-lg bg-[#F5F5F5] text-[#050505] flex items-center justify-center font-bold text-[13px] shrink-0">F</div>
+                <div className="landing-keep-dark w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-[13px] shrink-0">F</div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[12px] font-bold truncate leading-tight">Felix Kumar</p>
                   <p className="text-[10.5px] text-[#A1A1AA] truncate">felix@gmail.com</p>
@@ -496,7 +507,7 @@ export default function InteractiveDashboardSimulator() {
                   <Bell className="w-4 h-4" />
                   <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#F87171] ring-2 ring-[#111111]" />
                 </button>
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-[12px] font-bold text-white ring-2 ring-white/10">FK</div>
+                <div className="landing-keep-dark w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center text-[12px] font-bold text-white ring-2 ring-indigo-100">FK</div>
               </div>
             </header>
 
@@ -539,7 +550,7 @@ export default function InteractiveDashboardSimulator() {
         <div className="flex-1 bg-[#050505] text-[#F5F5F5] overflow-y-auto custom-scrollbar flex flex-col pb-12">
           <div className="sticky top-0 z-10 px-3.5 py-2 border-b border-white/5 bg-[#111111] flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <img src="/logo-icon-light.png" className="w-5 h-5 object-contain" alt="" />
+              <img src="/logo-icon-light-144.webp" className="w-5 h-5 object-contain" alt="" />
               <span className="text-sm font-bold truncate">{pageTitle}</span>
             </div>
             <button
@@ -561,7 +572,7 @@ export default function InteractiveDashboardSimulator() {
 
         <div className="absolute bottom-0 inset-x-0 h-13 border-t border-white/10 bg-[#111111] flex justify-around items-center px-2 z-20">
           {NAV_ITEMS.map(({ id, icon: Icon, label }) => (
-            <button key={id} onClick={() => goTab(id)} className={`flex flex-col items-center gap-0.5 ${navActive(id) ? "text-cyan-400" : "text-white/40"}`}>
+            <button key={id} onClick={() => goTab(id)} className={`flex flex-col items-center gap-0.5 ${navActive(id) ? "text-[#abb7ff]" : "text-white/40"}`}>
               <Icon className="w-4 h-4" />
               <span className="text-[7.5px] font-bold">{label}</span>
             </button>
@@ -579,10 +590,16 @@ export default function InteractiveDashboardSimulator() {
   );
 
   // 1. HOME VIEW
+  // The whole view is `landing-keep-dark`: the landing page inverts everything,
+  // this block re-inverts, so the colours below are the REAL colours people see
+  // (white cards, indigo/violet gradients, bright category tiles).
   function renderDashboardView(data, isMobileFlow = false) {
     const activeGroups = data.groups.filter((g) => g.status !== "completed");
     const addedSpend = expenses.filter((e) => e.id.startsWith("e-") && !e.settled).reduce((s, e) => s + e.amount, 0);
     const fmt = (n) => INR.format(Math.round(n));
+    const m = isMobileFlow;
+    const flow = data.owed + data.youOwe || 1;
+    const owedPct = Math.round((data.owed / flow) * 100);
 
     return (
       <motion.div
@@ -590,120 +607,161 @@ export default function InteractiveDashboardSimulator() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
-        className={`${isMobileFlow ? "space-y-4" : "space-y-5"} text-left`}
+        className={`landing-keep-dark ${m ? "space-y-4" : "space-y-5"} text-left text-[#14142b]`}
       >
         {/* Hero */}
-        <div className={isMobileFlow ? "space-y-3" : "flex items-end justify-between gap-3 flex-wrap"}>
+        <div className={m ? "space-y-3" : "flex items-end justify-between gap-3 flex-wrap"}>
           <div>
-            <div className="flex items-center gap-2.5">
-              <Hand className={`${isMobileFlow ? "w-5 h-5" : "w-6 h-6"} text-amber-400 -rotate-12`} />
-              <span className={`${isMobileFlow ? "text-[1.7rem]" : "text-[2.1rem]"} leading-none font-normal`} style={{ fontFamily: "var(--font-satisfy), cursive" }}>Felix</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-indigo-600 ring-1 ring-indigo-100 shadow-[0_4px_14px_-8px_rgba(79,70,229,0.5)]">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              </span>
+              Good evening · {activeGroups.length} groups live
+            </span>
+            <div className="mt-2 flex items-center gap-2.5">
+              <motion.span
+                animate={{ rotate: [0, 18, -8, 18, 0] }}
+                transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 2.4 }}
+                className="inline-flex origin-[70%_80%]"
+              >
+                <Hand className={`${m ? "w-5 h-5" : "w-6 h-6"} text-amber-500 -rotate-12`} />
+              </motion.span>
+              <span
+                className={`${m ? "text-[1.8rem]" : "text-[2.3rem]"} leading-none font-normal bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-500 bg-clip-text text-transparent pr-1`}
+                style={{ fontFamily: "var(--font-satisfy), cursive" }}
+              >
+                Felix
+              </span>
             </div>
-            <p className={`mt-1.5 ${isMobileFlow ? "text-[11px]" : "text-[13px]"} text-slate-400`}>Every rupee tracked. Every balance settled.</p>
+            <p className={`mt-1.5 ${m ? "text-[11px]" : "text-[13px]"} text-[#6b6b85]`}>Every rupee tracked. Every balance settled.</p>
           </div>
-          <div className={`flex items-center gap-2 ${isMobileFlow ? "[&>button]:flex-1 [&>button]:justify-center [&>button]:h-8 [&>button]:px-2 [&>button]:text-[12px] [&>button]:rounded-[10px]" : ""}`}>
-            <button onClick={() => setShowAddExpenseModal(true)} className="h-9 px-3.5 rounded-xl border border-cyan-600/25 bg-cyan-500/10 text-cyan-300 text-[13px] font-semibold flex items-center gap-1.5 hover:bg-cyan-500/15 transition cursor-pointer">
+          <div className={`flex items-center gap-2 ${m ? "[&>button]:flex-1 [&>button]:justify-center [&>button]:h-8 [&>button]:px-2 [&>button]:text-[12px] [&>button]:rounded-[10px]" : ""}`}>
+            <button onClick={() => setShowAddExpenseModal(true)} className="h-9 px-3.5 rounded-xl bg-white text-indigo-700 ring-1 ring-indigo-200 text-[13px] font-semibold flex items-center gap-1.5 shadow-[0_6px_16px_-10px_rgba(79,70,229,0.6)] hover:bg-indigo-50 transition cursor-pointer">
               <Split className="w-3.5 h-3.5" /> Quick Split
             </button>
-            <button onClick={() => setShowAddGroupModal(true)} className="h-9 px-3.5 rounded-xl bg-gradient-to-br from-cyan-600 to-teal-700 text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-[0_8px_20px_-10px_rgba(8,145,178,0.9)] hover:brightness-110 transition cursor-pointer">
+            <button onClick={() => setShowAddGroupModal(true)} className="h-9 px-3.5 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-500 text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-[0_10px_22px_-10px_rgba(79,70,229,0.9)] hover:brightness-110 hover:-translate-y-px transition cursor-pointer">
               <Plus className="w-3.5 h-3.5" /> New group
             </button>
           </div>
         </div>
 
-        {/* Stats */}
-        <div className={`grid ${isMobileFlow ? "grid-cols-2 gap-2" : "grid-cols-4 gap-3"}`}>
-          <StatCard compact={isMobileFlow} icon={Users} tile="bg-blue-400/10 text-blue-300" label="Total Groups" value={String(data.groups.length)} sub={isMobileFlow ? `${activeGroups.length} active now` : `${activeGroups.length} currently active`} />
-          <StatCard compact={isMobileFlow} icon={Calendar} tile="bg-violet-400/10 text-violet-300" label="Spent This Month" value={fmt(12450 + addedSpend)} sub={isMobileFlow ? "Mostly Food" : "Mostly Food & Dining"} />
-          <StatCard compact={isMobileFlow} icon={ArrowUpRight} tile="bg-rose-400/10 text-rose-300" label="You Have to Pay" value={fmt(data.youOwe)} valueClass="text-rose-400" sub={isMobileFlow ? "Pending in groups" : "Pending across your groups"} />
-          <StatCard compact={isMobileFlow} icon={Landmark} tile="bg-emerald-400/10 text-emerald-300" label="You're Owed" value={fmt(data.owed)} valueClass="text-emerald-400" sub={isMobileFlow ? "Coming back to you" : "Waiting to come back to you"} />
+        {/* Stats: gradient balance card + three accent cards */}
+        <div className={`grid ${m ? "grid-cols-2 gap-2" : "grid-cols-[1.45fr_1fr_1fr_1fr] gap-3"}`}>
+          <div className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-[#7c6cf6] text-white shadow-[0_18px_36px_-18px_rgba(79,70,229,0.85)] ${m ? "col-span-2 p-3.5" : "p-4"}`}>
+            <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-white/15 blur-[2px]" />
+            <div className="pointer-events-none absolute -right-2 top-10 h-20 w-20 rounded-full border border-white/20" />
+            <div className="pointer-events-none absolute -bottom-16 -left-8 h-32 w-32 rounded-full bg-fuchsia-400/30 blur-2xl" />
+            <div className="relative flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-indigo-100">Spent this month</p>
+                <p className={`${m ? "text-[22px]" : "text-[26px]"} mt-0.5 font-extrabold tracking-[-0.04em] leading-none`}>{fmt(12450 + addedSpend)}</p>
+              </div>
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold backdrop-blur">
+                <ArrowUpRight className="w-3 h-3" /> 12%
+              </span>
+            </div>
+            <Sparkline className="relative mt-2 h-10 w-full" />
+            <div className="relative mt-1.5">
+              <div className="flex h-1.5 overflow-hidden rounded-full bg-white/20">
+                <motion.div initial={{ width: 0 }} animate={{ width: `${owedPct}%` }} transition={{ duration: 0.9, ease: "easeOut" }} className="h-full rounded-full bg-emerald-300" />
+              </div>
+              <div className="mt-1.5 flex justify-between text-[10px] font-semibold text-indigo-100">
+                <span>Owed to you {owedPct}%</span>
+                <span>{activeGroups.length} active groups</span>
+              </div>
+            </div>
+          </div>
+
+          {!m && (
+            <DashStat icon={Users} tone="indigo" label="Total Groups" value={String(data.groups.length)} sub={`${activeGroups.length} currently active`} meter={activeGroups.length / Math.max(1, data.groups.length)} />
+          )}
+          <DashStat compact={m} icon={ArrowUpRight} tone="rose" label="You Have to Pay" value={fmt(data.youOwe)} sub={m ? "Pending" : "Pending across groups"} meter={data.youOwe / flow} />
+          <DashStat compact={m} icon={Landmark} tone="emerald" label="You're Owed" value={fmt(data.owed)} sub={m ? "Coming back" : "Coming back to you"} meter={data.owed / flow} />
         </div>
 
         {/* Active Groups */}
-        <section className={isMobileFlow ? "space-y-2" : "space-y-3"}>
-          <SectionHeader
-            compact={isMobileFlow}
-            icon={Users}
-            tile="from-cyan-500/15 to-teal-500/10 text-[#0891B2] ring-[#0891B2]/15"
-            title="Active Groups"
-            subtitle="Quick access to your recent groups"
-            onLink={() => goTab("groups")}
-          />
-          <div className={`grid ${isMobileFlow ? "grid-cols-1 gap-1.5" : "grid-cols-2 gap-2.5"}`}>
-            {activeGroups.slice(0, 6).map((g, i) => {
-              const [a, b] = GROUP_GRADIENTS[i % GROUP_GRADIENTS.length];
+        <section className={m ? "space-y-2" : "space-y-3"}>
+          <DashHeader compact={m} icon={Users} tone="indigo" title="Active Groups" subtitle="Quick access to your recent groups" onLink={() => goTab("groups")} />
+          <div className={`grid ${m ? "grid-cols-1 gap-1.5" : "grid-cols-2 gap-2.5"}`}>
+            {activeGroups.slice(0, m ? 3 : 4).map((g, i) => {
+              const t = GROUP_TONES[i % GROUP_TONES.length];
+              const settled = GROUP_SETTLED[g.id] ?? 50;
               return (
-                <div
+                <motion.div
                   key={g.id}
+                  whileHover={{ y: -2 }}
                   onClick={() => { setSelectedGroupId(g.id); setActiveTab("group-detail"); }}
-                  className="group flex items-center gap-2.5 rounded-xl border border-[#232323]/70 bg-[#111111] p-2 hover:border-[#0891B2]/40 hover:bg-[#141414] transition cursor-pointer"
+                  className="group relative overflow-hidden rounded-2xl bg-white p-2.5 ring-1 ring-indigo-100/80 shadow-[0_1px_2px_rgba(16,18,40,0.04),0_12px_26px_-20px_rgba(49,46,129,0.45)] hover:ring-indigo-200 transition-shadow cursor-pointer"
                 >
-                  <div className="h-9 w-9 rounded-[10px] flex items-center justify-center shrink-0 text-white" style={{ background: `linear-gradient(135deg, ${a}, ${b})` }}>
-                    {renderIcon(g.icon, "w-4 h-4")}
+                  <div className="pointer-events-none absolute -right-8 -top-8 h-20 w-20 rounded-full opacity-60 blur-2xl" style={{ background: t.glow }} />
+                  <div className="relative flex items-center gap-2.5">
+                    <div className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0 text-white shadow-[0_8px_16px_-8px_rgba(49,46,129,0.6)]" style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }}>
+                      {renderIcon(g.icon, "w-[18px] h-[18px]")}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-bold truncate leading-tight">{g.name}</p>
+                      <p className="text-[11px] text-[#6b6b85] truncate">{g.members.length} members{g.total ? ` · ${INR.format(g.total)}` : ` · ${g.type}`}</p>
+                    </div>
+                    <BrightAvatars names={g.members} />
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setExpGroup(g.id); setShowAddExpenseModal(true); }}
+                      className="h-7 w-7 rounded-full flex items-center justify-center shrink-0 transition text-white shadow-sm hover:scale-110"
+                      style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }}
+                      aria-label={`Add expense to ${g.name}`}
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-bold truncate leading-tight">{g.name}</p>
-                    <p className="text-[11px] text-[#A1A1AA]">{g.members.length} members</p>
+                  <div className="relative mt-2.5 flex items-center gap-2">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: t.track }}>
+                      <motion.div initial={{ width: 0 }} animate={{ width: `${settled}%` }} transition={{ duration: 0.9, delay: 0.1 * i, ease: "easeOut" }} className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${t.from}, ${t.to})` }} />
+                    </div>
+                    <span className="text-[10px] font-bold" style={{ color: t.text }}>{settled}% settled</span>
                   </div>
-                  <AvatarStack names={g.members} size={20} max={2} text="text-[8px]" ring="ring-[#111111]" />
-                  <button
-                    onClick={(e) => { e.stopPropagation(); setExpGroup(g.id); setShowAddExpenseModal(true); }}
-                    className="h-6 w-6 rounded-full bg-[#0891B2]/10 text-[#0891B2] flex items-center justify-center shrink-0 hover:bg-[#0891B2] hover:text-white transition"
-                  >
-                    <Plus className="w-3 h-3" />
-                  </button>
-                  {!isMobileFlow && (
-                  <span className="h-6 w-6 rounded-full bg-[#1A1A1A]/60 text-[#A1A1AA] group-hover:bg-[#0891B2] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
-                    <ChevronRight className="w-3 h-3" />
-                  </span>
-                  )}
-                </div>
+                </motion.div>
               );
             })}
           </div>
         </section>
 
         {/* Quick Splits */}
-        <section className={isMobileFlow ? "space-y-2" : "space-y-3"}>
-          <SectionHeader
-            compact={isMobileFlow}
-            icon={Split}
-            tile="from-cyan-500/15 to-sky-500/10 text-cyan-300 ring-cyan-500/15"
-            title="Quick Splits"
-            subtitle="One-off bills you split with friends"
-          />
-          <div className="overflow-hidden rounded-xl border border-[#232323] bg-[#111111]">
-            {QUICK_SPLITS.map((q) => (
-              <div key={q.title} className="flex items-center gap-3 px-3.5 py-2.5 border-b border-[#232323]/70 last:border-b-0 hover:bg-[#1A1A1A]/50 transition">
-                <div className="h-9 w-9 rounded-[10px] bg-cyan-500/10 text-cyan-300 flex items-center justify-center shrink-0">
-                  <Split className="w-4 h-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-bold truncate">{q.title}</p>
-                  <div className="mt-1 flex items-center gap-2 text-[11px] text-[#A1A1AA]">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#1A1A1A] px-2 py-0.5"><Users className="w-2.5 h-2.5" />{q.people} people</span>
-                    <span className="truncate">{q.name} owes you</span>
+        <section className={m ? "space-y-2" : "space-y-3"}>
+          <DashHeader compact={m} icon={Split} tone="violet" title="Quick Splits" subtitle="One-off bills you split with friends" />
+          <div className={`grid ${m ? "grid-cols-1 gap-1.5" : "grid-cols-2 gap-2.5"}`}>
+            {QUICK_SPLITS.map((q) => {
+              const Icon = q.icon;
+              return (
+                <div key={q.title} className="relative flex items-center gap-3 overflow-hidden rounded-2xl bg-white p-2.5 ring-1 ring-indigo-100/80 shadow-[0_1px_2px_rgba(16,18,40,0.04),0_12px_26px_-20px_rgba(49,46,129,0.45)]">
+                  <span className="absolute inset-y-2 left-0 w-1 rounded-r-full" style={{ background: q.color }} />
+                  <div className="ml-1 h-10 w-10 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${q.color}1f`, color: q.color }}>
+                    <Icon className="w-[18px] h-[18px]" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-bold truncate">{q.title}</p>
+                    <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-[#6b6b85] min-w-0">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-1.5 py-0.5 font-bold text-amber-600 ring-1 ring-amber-200/70 shrink-0">
+                        <Clock3 className="w-2.5 h-2.5" /> Pending
+                      </span>
+                      <span className="truncate">{q.name} owes {INR.format(q.amount / q.people)}</span>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-extrabold">{INR.format(q.amount)}</p>
+                    <button onClick={() => triggerReminder(q.name)} className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10.5px] font-bold text-indigo-600 hover:bg-indigo-600 hover:text-white transition cursor-pointer">
+                      <Bell className="w-2.5 h-2.5" /> Remind
+                    </button>
                   </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="text-sm font-extrabold">{INR.format(q.amount)}</p>
-                  <button onClick={() => triggerReminder(q.name)} className="text-[11px] font-semibold text-[#0891B2] hover:underline cursor-pointer">Remind</button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
         {/* Recent Activity */}
-        <section className={isMobileFlow ? "space-y-2" : "space-y-3"}>
-          <SectionHeader
-            compact={isMobileFlow}
-            icon={Receipt}
-            tile="from-amber-500/15 to-orange-500/10 text-amber-400 ring-amber-500/15"
-            title="Recent Activity"
-            subtitle="Your latest expenses across every group"
-          />
-          <div className="overflow-hidden rounded-xl border border-[#232323] bg-[#111111]">
+        <section className={m ? "space-y-2" : "space-y-3"}>
+          <DashHeader compact={m} icon={Receipt} tone="amber" title="Recent Activity" subtitle="Your latest expenses across every group" />
+          <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-indigo-100/80 shadow-[0_1px_2px_rgba(16,18,40,0.04),0_12px_26px_-20px_rgba(49,46,129,0.45)]">
             {expenses.filter((e) => e.kind !== "settlement").slice(0, 5).map((e, i) => {
               const acc = CATEGORY_ACCENT[e.category] || CATEGORY_ACCENT.general;
               const Icon = acc.icon;
@@ -715,24 +773,23 @@ export default function InteractiveDashboardSimulator() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.05 }}
                   onClick={() => { setSelectedGroupId(e.groupId); setActiveTab("group-detail"); }}
-                  className="flex items-center gap-3 px-3.5 py-2.5 border-b border-[#232323]/70 last:border-b-0 hover:bg-[#1A1A1A]/50 transition cursor-pointer"
+                  className="flex items-center gap-3 px-3.5 py-2.5 border-b border-indigo-50 last:border-b-0 hover:bg-indigo-50/50 transition cursor-pointer"
                 >
-                  <div className="h-9 w-9 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: `${acc.color}1A`, color: acc.color }}>
+                  <div className="h-9 w-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${acc.color}1f`, color: acc.color }}>
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-bold truncate">{e.name}</p>
-                    <div className="mt-1 flex items-center gap-2 text-[11px] text-[#A1A1AA] min-w-0">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#1A1A1A] px-2 py-0.5 shrink-0"><Users className="w-2.5 h-2.5" />{groupName}</span>
-                      {!isMobileFlow && <span className="inline-flex items-center gap-1 shrink-0"><Clock3 className="w-2.5 h-2.5" />{e.time}</span>}
+                    <div className="mt-1 flex items-center gap-2 text-[11px] text-[#6b6b85] min-w-0">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#f3f3fb] px-2 py-0.5 shrink-0"><Users className="w-2.5 h-2.5" />{groupName}</span>
+                      {!m && <span className="inline-flex items-center gap-1 shrink-0"><Clock3 className="w-2.5 h-2.5" />{e.time}</span>}
                       <span className="truncate">{e.person === "Felix" ? "You paid" : `${e.person} paid`}</span>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-sm font-extrabold">{INR.format(e.amount)}</p>
-                    <p className="text-[10px] font-bold uppercase" style={{ color: acc.color }}>{acc.label}</p>
+                    <span className="inline-block rounded-full px-1.5 py-px text-[9px] font-bold uppercase tracking-wide" style={{ background: `${acc.color}1a`, color: acc.color }}>{acc.label}</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-[#A1A1AA]/50 shrink-0" />
                 </motion.div>
               );
             })}
@@ -762,14 +819,14 @@ export default function InteractiveDashboardSimulator() {
           </div>
           <div className="flex items-center gap-2">
             <button onClick={() => toast.success("Enter an invite code in the real app!")} className="rounded-full border border-[#232323] bg-[#111111] px-4 py-3 text-sm font-semibold flex items-center gap-2 hover:bg-[#1A1A1A] transition cursor-pointer">
-              <KeyRound className="w-4 h-4 text-[#0891B2]" /> Join with code
+              <KeyRound className="w-4 h-4 text-[#767AC7]" /> Join with code
             </button>
             <div className="relative p-[2px] rounded-full overflow-hidden">
               <span
                 className="animate-border-orbit absolute -inset-[65%]"
-                style={{ background: "conic-gradient(from 0deg, transparent 0deg, transparent 262deg, rgba(255,255,255,0.95) 300deg, rgba(165,243,252,0.9) 332deg, transparent 360deg)" }}
+                style={{ background: "conic-gradient(from 0deg, transparent 0deg, transparent 262deg, rgba(255,255,255,0.95) 300deg, rgba(219,226,255,0.9) 332deg, transparent 360deg)" }}
               />
-              <button onClick={() => setShowAddGroupModal(true)} className="relative z-10 rounded-full bg-gradient-to-br from-cyan-600 to-teal-600 text-white font-bold text-sm px-5 py-3 flex items-center gap-2.5 shadow-[0_16px_36px_-14px_rgba(8,145,178,0.65)] cursor-pointer">
+              <button onClick={() => setShowAddGroupModal(true)} className="relative z-10 rounded-full bg-gradient-to-br from-cyan-600 to-teal-600 text-white font-bold text-sm px-5 py-3 flex items-center gap-2.5 shadow-[0_16px_36px_-14px_rgba(118,122,199,0.65)] cursor-pointer">
                 <span className="h-6 w-6 rounded-full bg-white/20 flex items-center justify-center"><Plus className="w-3.5 h-3.5" /></span>
                 New Group
               </button>
@@ -789,7 +846,7 @@ export default function InteractiveDashboardSimulator() {
           ))}
         </div>
 
-        <h2 className="text-base font-bold text-[#0891B2]">Your Groups</h2>
+        <h2 className="text-base font-bold text-[#767AC7]">Your Groups</h2>
 
         <div className={`grid ${isMobileFlow ? "grid-cols-1" : "grid-cols-2"} gap-4`}>
           {list.map((g, i) => {
@@ -800,7 +857,7 @@ export default function InteractiveDashboardSimulator() {
               <div
                 key={g.id}
                 onClick={() => { setSelectedGroupId(g.id); setActiveTab("group-detail"); }}
-                className={`relative overflow-hidden shadow-sm rounded-[1.4rem] border bg-[#111111]/95 p-5 space-y-4 hover:-translate-y-0.5 transition cursor-pointer ${done ? "border-emerald-500/25" : "border-[#232323] hover:border-[#0891B2]/35"}`}
+                className={`relative overflow-hidden shadow-sm rounded-[1.4rem] border bg-[#111111]/95 p-5 space-y-4 hover:-translate-y-0.5 transition cursor-pointer ${done ? "border-emerald-500/25" : "border-[#232323] hover:border-[#767AC7]/35"}`}
               >
                 {done && (
                   <span className="absolute top-3 right-3 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-400 inline-flex items-center gap-1">
@@ -892,7 +949,7 @@ export default function InteractiveDashboardSimulator() {
             <h4 className="text-base font-bold tracking-tight">Balances</h4>
             <button
               onClick={() => { setSettleAmount(Math.round(share)); setShowSettleModal(true); }}
-              className="text-xs text-[#0891B2] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-xs text-[#767AC7] font-semibold hover:underline flex items-center gap-1 cursor-pointer"
             >
               <Handshake className="w-3.5 h-3.5" /> Record Settlement
             </button>
@@ -1318,10 +1375,10 @@ function ArrowLeft(props) {
 }
 
 const GROUP_GRADIENTS = [
-  ["#0891B2", "#14b8a6"],
-  ["#14b8a6", "#0284C7"],
-  ["#0E7490", "#22D3EE"],
-  ["#0284C7", "#0891B2"],
+  ["#767AC7", "#7b9cf0"],
+  ["#7b9cf0", "#796BCD"],
+  ["#5F61A0", "#ABB7FF"],
+  ["#796BCD", "#767AC7"],
 ];
 
 const AVATAR_BG = [
@@ -1334,16 +1391,16 @@ const AVATAR_SOFT = [
 
 const CATEGORY_ACCENT = {
   food: { icon: Utensils, color: "#ec4899", label: "Food" },
-  travel: { icon: Plane, color: "#0891B2", label: "Travel" },
-  rent: { icon: Home, color: "#0E7490", label: "Housing" },
-  shopping: { icon: ShoppingBag, color: "#14b8a6", label: "Shopping" },
+  travel: { icon: Plane, color: "#0ea5e9", label: "Travel" },
+  rent: { icon: Home, color: "#6366f1", label: "Housing" },
+  shopping: { icon: ShoppingBag, color: "#8b5cf6", label: "Shopping" },
   stay: { icon: BedDouble, color: "#8b5cf6", label: "Stay" },
   general: { icon: Ticket, color: "#f59e0b", label: "General" },
 };
 
 const QUICK_SPLITS = [
-  { title: "Cab to airport", people: 3, name: "Priya", amount: 1200 },
-  { title: "Movie tickets", people: 4, name: "Alex", amount: 2040 },
+  { title: "Cab to airport", people: 3, name: "Priya", amount: 1200, icon: Car, color: "#0ea5e9" },
+  { title: "Movie tickets", people: 4, name: "Alex", amount: 2040, icon: Clapperboard, color: "#ec4899" },
 ];
 
 function AvatarStack({ names, size, max, text, ring, overlap = "-space-x-1.5", solid = false }) {
@@ -1370,72 +1427,95 @@ function AvatarStack({ names, size, max, text, ring, overlap = "-space-x-1.5", s
   );
 }
 
-function StatCard({ icon: Icon, tile, label, value, valueClass = "", sub, compact = false }) {
-  if (compact) {
-    return (
-      <div className="relative overflow-hidden rounded-xl border border-[#232323] bg-gradient-to-b from-[#141414] to-[#0F0F0F] p-2.5">
-        <div className="pointer-events-none absolute -right-8 -top-8 h-16 w-16 rounded-full bg-cyan-400/[0.08] blur-2xl" />
-        <div className="relative flex items-start justify-between gap-1.5">
-          <div className="min-w-0">
-            <p className="text-[9.5px] font-semibold text-[#A1A1AA] whitespace-nowrap">{label}</p>
-            <p className={`mt-0.5 text-[17px] font-extrabold tracking-[-0.035em] leading-tight ${valueClass}`}>{value}</p>
-          </div>
-          <div className={`h-6 w-6 rounded-lg flex items-center justify-center shrink-0 ${tile}`}>
-            <Icon className="w-3 h-3" />
-          </div>
-        </div>
-        <p className="relative mt-1.5 text-[9px] text-[#A1A1AA] truncate">{sub}</p>
-      </div>
-    );
-  }
+// ---- Home view helpers (real colours: the home view is landing-keep-dark) ----
+const GROUP_TONES = [
+  { from: "#6366f1", to: "#8b5cf6", glow: "#c7d2fe", track: "#eef0ff", text: "#4f46e5" },
+  { from: "#ec4899", to: "#f472b6", glow: "#fbcfe8", track: "#fdf0f7", text: "#db2777" },
+  { from: "#f59e0b", to: "#f97316", glow: "#fde68a", track: "#fff6e6", text: "#d97706" },
+  { from: "#10b981", to: "#14b8a6", glow: "#a7f3d0", track: "#e9faf3", text: "#059669" },
+];
+const GROUP_SETTLED = { goa: 64, rent: 42, lunch: 88, movie: 25 };
+const BRIGHT_AVATARS = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#8b5cf6"];
+
+const DASH_TONES = {
+  indigo: { tile: "from-indigo-500 to-violet-500", soft: "#eef0ff", bar: "#6366f1", text: "text-[#14142b]" },
+  violet: { tile: "from-violet-500 to-fuchsia-500", soft: "#f5efff", bar: "#8b5cf6", text: "text-[#14142b]" },
+  rose: { tile: "from-rose-500 to-pink-500", soft: "#fff0f3", bar: "#f43f5e", text: "text-rose-600" },
+  emerald: { tile: "from-emerald-500 to-teal-500", soft: "#eafaf3", bar: "#10b981", text: "text-emerald-600" },
+  amber: { tile: "from-amber-400 to-orange-500", soft: "#fff6e6", bar: "#f59e0b", text: "text-[#14142b]" },
+};
+
+function BrightAvatars({ names, max = 3 }) {
+  const shown = names.slice(0, max);
+  const extra = names.length - shown.length;
   return (
-    <div className="group/stat relative overflow-hidden rounded-xl border border-[#232323] bg-gradient-to-b from-[#141414] to-[#0F0F0F] p-3 transition-colors hover:border-white/15">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-24 w-24 rounded-full bg-cyan-400/[0.07] blur-2xl transition group-hover/stat:bg-cyan-400/[0.12]" />
-      <div className="relative flex items-center gap-2.5">
-        <div className={`h-9 w-9 rounded-[10px] flex items-center justify-center shrink-0 ${tile}`}>
-          <Icon className="w-4 h-4" />
-        </div>
-        <div className="min-w-0">
-          <p className="text-[10.5px] font-semibold text-[#A1A1AA] truncate">{label}</p>
-          <p className={`text-xl font-extrabold tracking-[-0.035em] leading-tight truncate ${valueClass}`}>{value}</p>
-        </div>
-      </div>
-      <p className="relative mt-2 border-t border-white/[0.07] pt-2 text-[10.5px] text-[#A1A1AA] truncate">{sub}</p>
+    <div className="flex -space-x-1.5 shrink-0">
+      {shown.map((n, i) => (
+        <span key={n} className="h-6 w-6 rounded-full ring-2 ring-white flex items-center justify-center text-[9px] font-bold text-white" style={{ background: BRIGHT_AVATARS[i % BRIGHT_AVATARS.length] }}>
+          {n.charAt(0)}
+        </span>
+      ))}
+      {extra > 0 && (
+        <span className="h-6 w-6 rounded-full ring-2 ring-white bg-[#eef0ff] text-indigo-600 flex items-center justify-center text-[9px] font-bold">+{extra}</span>
+      )}
     </div>
   );
 }
 
-function SectionHeader({ icon: Icon, tile, title, subtitle, onLink, compact = false }) {
-  if (compact) {
-    return (
-      <div className="flex items-center gap-2">
-        <div className={`h-7 w-7 rounded-lg bg-gradient-to-br ring-1 flex items-center justify-center shrink-0 ${tile}`}>
-          <Icon className="w-3.5 h-3.5" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[13px] font-bold tracking-tight leading-tight truncate">{title}</h3>
-          <p className="text-[9.5px] text-[#A1A1AA] truncate">{subtitle}</p>
-        </div>
-        {onLink && (
-          <button onClick={onLink} className="text-[10.5px] font-semibold text-[#0891B2] flex items-center gap-0.5 shrink-0 cursor-pointer">
-            View all <ArrowRight className="w-3 h-3" />
-          </button>
-        )}
-      </div>
-    );
-  }
+function Sparkline({ className = "" }) {
+  const pts = [18, 26, 20, 30, 24, 34, 28, 22, 32, 27, 38, 34];
+  const w = 200, h = 40;
+  const step = w / (pts.length - 1);
+  const xy = pts.map((v, i) => [i * step, h - (v / 40) * h]);
+  const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   return (
-    <div className="flex items-center gap-3">
-      <div className={`h-9 w-9 rounded-[10px] bg-gradient-to-br ring-1 flex items-center justify-center shrink-0 ${tile}`}>
-        <Icon className="w-[18px] h-[18px]" />
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="dash-spark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${line} L${w},${h} L0,${h} Z`} fill="url(#dash-spark)" />
+      <motion.path d={line} fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function DashStat({ icon: Icon, tone, label, value, sub, meter = 0, compact = false }) {
+  const t = DASH_TONES[tone];
+  return (
+    <div className={`relative overflow-hidden rounded-2xl bg-white ring-1 ring-indigo-100/80 shadow-[0_1px_2px_rgba(16,18,40,0.04),0_12px_26px_-20px_rgba(49,46,129,0.45)] ${compact ? "p-2.5" : "p-3.5"}`}>
+      <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full blur-xl" style={{ background: t.soft }} />
+      <div className="relative flex items-center justify-between gap-2">
+        <p className={`${compact ? "text-[9.5px]" : "text-[10.5px]"} font-semibold text-[#6b6b85] truncate`}>{label}</p>
+        <span className={`${compact ? "h-6 w-6 rounded-lg" : "h-8 w-8 rounded-[10px]"} flex items-center justify-center shrink-0 text-white bg-gradient-to-br ${t.tile} shadow-[0_6px_14px_-8px_rgba(49,46,129,0.7)]`}>
+          <Icon className={compact ? "w-3 h-3" : "w-4 h-4"} />
+        </span>
       </div>
+      <p className={`relative ${compact ? "text-[17px]" : "text-[22px] mt-1"} font-extrabold tracking-[-0.04em] leading-tight ${t.text}`}>{value}</p>
+      <div className="relative mt-2 h-1 overflow-hidden rounded-full" style={{ background: t.soft }}>
+        <motion.div initial={{ width: 0 }} animate={{ width: `${Math.round(Math.min(1, meter) * 100)}%` }} transition={{ duration: 0.9, ease: "easeOut" }} className="h-full rounded-full" style={{ background: t.bar }} />
+      </div>
+      <p className={`relative mt-1.5 ${compact ? "text-[9px]" : "text-[10.5px]"} text-[#6b6b85] truncate`}>{sub}</p>
+    </div>
+  );
+}
+
+function DashHeader({ icon: Icon, tone, title, subtitle, onLink, compact = false }) {
+  const t = DASH_TONES[tone];
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className={`${compact ? "h-7 w-7 rounded-lg" : "h-9 w-9 rounded-[11px]"} flex items-center justify-center shrink-0 text-white bg-gradient-to-br ${t.tile} shadow-[0_8px_16px_-10px_rgba(49,46,129,0.8)]`}>
+        <Icon className={compact ? "w-3.5 h-3.5" : "w-[18px] h-[18px]"} />
+      </span>
       <div className="min-w-0 flex-1">
-        <h3 className="text-[15px] font-bold tracking-tight leading-tight">{title}</h3>
-        <p className="text-[11.5px] text-[#A1A1AA]">{subtitle}</p>
+        <h3 className={`${compact ? "text-[13px]" : "text-[15px]"} font-bold tracking-tight leading-tight truncate`}>{title}</h3>
+        <p className={`${compact ? "text-[9.5px]" : "text-[11.5px]"} text-[#6b6b85] truncate`}>{subtitle}</p>
       </div>
       {onLink && (
-        <button onClick={onLink} className="text-xs font-semibold text-[#0891B2] flex items-center gap-1 hover:underline shrink-0 cursor-pointer">
-          View all groups <ArrowRight className="w-3.5 h-3.5" />
+        <button onClick={onLink} className={`${compact ? "text-[10.5px] px-2 py-1" : "text-xs px-2.5 py-1.5"} font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-full flex items-center gap-1 shrink-0 cursor-pointer transition`}>
+          View all <ArrowRight className="w-3 h-3" />
         </button>
       )}
     </div>

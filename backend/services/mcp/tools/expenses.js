@@ -1,13 +1,14 @@
 import Expense from "../../../models/expenseModel.js";
 import { resolveGroup, resolveMember, resolveMembers } from "../resolve.js";
-import { getRate } from "../../../utils/fxRates.js";
+import { createQuote } from "../../fxService.js";
+import { EXPENSE_CURRENCIES } from "../../../utils/groupPresets.js";
 import { csvCell, currencyOf, DESTRUCTIVE, fail, IDEMPOTENT_WRITE, money, normText, ok, person, READ, round2, WRITE } from "../helpers.js";
 
 const CATEGORIES = [
   "general", "food", "travel", "stay", "shopping", "bills", "rent", "groceries",
   "utilities", "household", "activities", "fuel", "client", "supplies",
 ];
-const CURRENCIES = ["INR", "USD", "EUR", "GBP", "AED", "THB", "SGD", "JPY", "AUD", "CAD", "NPR", "LKR", "MYR", "IDR", "VND"];
+const CURRENCIES = EXPENSE_CURRENCIES;
 const MAX_EXPENSES = 500;
 const DEFAULT_EXPENSES = 200;
 const FILTER_SCAN_CAP = 2000; // newest expenses scanned when filters are applied
@@ -28,17 +29,6 @@ const parseDate = (s, endOfDay = false) => {
   return d;
 };
 
-/** Round a list of amounts so they add up to exactly `total` (drift goes on the largest). */
-const fitTo = (values, total) => {
-  const out = values.map(round2);
-  const drift = round2(total - out.reduce((a, v) => a + v, 0));
-  if (drift && out.length) {
-    const k = out.indexOf(Math.max(...out));
-    out[k] = round2(out[k] + drift);
-  }
-  return out;
-};
-
 /**
  * Validate one bill and add it through the REST controller.
  * Returns { error: "<message for the user>" } or { result }.
@@ -51,7 +41,7 @@ async function addOne(ctx, g, args) {
 
   // ── amount / currency ───────────────────────────────────────────────────
   let amount = args.amount;
-  let fx = null; // { currency, originalAmount, rate, live }
+  let fx = null; // { currency, originalAmount, rate, live, source }
   if (args.currency && args.currency !== groupCurrency) {
     // "Dinner $50" arrives as amount 50 + currency USD: read it as the bill's own currency.
     const original = args.originalAmount ?? (args.fxRate || amount === undefined ? undefined : amount);
@@ -59,25 +49,24 @@ async function addOne(ctx, g, args) {
     if (original === undefined) {
       return { error: `How much was the bill in ${args.currency}? Pass originalAmount.` };
     }
-    let rate = args.fxRate;
-    let live = null;
-    if (!rate && convertedGiven !== undefined) rate = convertedGiven / original;
-    if (!rate) {
-      try {
-        live = await getRate(args.currency, groupCurrency);
-        rate = Number(live.rate.toFixed(6));
-      } catch {
-        return { error: `I couldn't get today's ${args.currency} to ${groupCurrency} rate. Ask the user for it and pass fxRate (1 ${args.currency} = ? ${groupCurrency}).` };
-      }
+    if (args.fxRate && convertedGiven !== undefined && Math.abs(round2(convertedGiven) - round2(original * args.fxRate)) > 0.05) {
+      return { error: `amount (${convertedGiven}) doesn't match originalAmount × fxRate (${round2(original * args.fxRate)}). Pass just originalAmount + fxRate.` };
     }
-    if (!(rate > 0) || rate > 100000) return { error: "That exchange rate doesn't look right. Ask the user for the rate and pass fxRate." };
-    const converted = round2(original * rate);
-    if (convertedGiven !== undefined && args.fxRate && Math.abs(round2(convertedGiven) - converted) > 0.05) {
-      return { error: `amount (${convertedGiven}) doesn't match originalAmount × fxRate (${converted}). Pass just originalAmount + fxRate.` };
+    // A rate the user gave, the amount their card was charged, or today's
+    // published reference rate - priced by the server, never guessed here.
+    const override = args.fxRate
+      ? { type: "manual_rate", rate: String(args.fxRate) }
+      : convertedGiven !== undefined ? { type: "actual_debit", groupAmount: String(round2(convertedGiven)) } : null;
+    const priced = await createQuote({ group: g, userId: uid, amount: String(original), currency: args.currency, override });
+    if (priced.error) {
+      return { error: override
+        ? priced.error.body.message
+        : `I couldn't get today's ${args.currency} to ${groupCurrency} rate. Ask the user for it and pass fxRate (1 ${args.currency} = ? ${groupCurrency}).` };
     }
-    amount = converted;
-    fx = { currency: args.currency, originalAmount: round2(original), rate, live: !!live };
-    Object.assign(body, { currency: fx.currency, originalAmount: fx.originalAmount, fxRate: rate });
+    const q = priced.quote;
+    amount = Number(q.groupAmount);
+    fx = { currency: args.currency, originalAmount: Number(q.originalAmount), rate: Number(q.rate), live: q.source === "frankfurter", source: q.source };
+    body.fx = { quoteId: q.quoteId, amount: q.originalAmount, currency: q.originalCurrency, date: q.requestedDate };
   }
   if (amount === undefined) return { error: `How much was "${description}"? Pass amount.` };
   body.amount = round2(amount);
@@ -87,7 +76,8 @@ async function addOne(ctx, g, args) {
   // Split values the user gives for a foreign bill are in the bill's currency.
   const billTotal = fx ? fx.originalAmount : body.amount;
   const billCurrency = fx ? fx.currency : groupCurrency;
-  const toGroup = (values) => (fx ? fitTo(values.map((v) => v * fx.rate), body.amount) : values.map(round2));
+  // Foreign bills: the server converts split amounts itself, exactly.
+  const toGroup = (values) => (fx ? values : values.map(round2));
 
   // ── split ───────────────────────────────────────────────────────────────
   const type = args.splitType;
@@ -159,7 +149,7 @@ async function addOne(ctx, g, args) {
     }
   }
 
-  const res = await ctx.call("addExpense", { body });
+  const res = await ctx.call("addExpense", { body: fx ? { ...body, amount: undefined } : body });
   if (res.error) return { error: res.data?.message || "That bill was not accepted." };
   const e = res.data;
 
@@ -188,7 +178,7 @@ async function addOne(ctx, g, args) {
       splits,
       yourShare,
       othersOweYou: round2(e.amount - yourShare),
-      ...(fx ? { foreignCurrency: { currency: fx.currency, originalAmount: fx.originalAmount, fxRate: fx.rate, rateSource: fx.live ? "live rate" : "given" } } : {}),
+      ...(fx ? { foreignCurrency: { currency: fx.currency, originalAmount: fx.originalAmount, fxRate: fx.rate, rateSource: fx.live ? "published reference rate" : fx.source === "actual_debit" ? "amount charged" : "given" } } : {}),
       summary: `Added "${e.description}" for ${money(e.amount, groupCurrency)}${fxText} to "${g.name}", paid by you, ${splitText}.`,
     },
   };
@@ -581,7 +571,7 @@ export function registerExpenseTools(ctx) {
       const rows = all.slice(0, EXPORT_CAP).filter((x) => args.includeSettlements === true || !isSettlement(x));
       const currency = currencyOf(g);
       const nameOf = (v) => v?.name || (g.members || []).find((m) => idOf(m) === idOf(v))?.name || "Former member";
-      const header = ["Date", "Description", "Category", "Type", "Paid by", "Amount", "Currency", "Your share", "Notes"];
+      const header = ["Date", "Description", "Category", "Type", "Paid by", "Amount", "Currency", "Your share", "Notes", "Paid amount", "Paid currency", "Rate", "Rate source", "Rate date"];
       const lines = rows.map((x) =>
         [
           new Date(x.date || x.createdAt).toISOString().slice(0, 10),
@@ -593,6 +583,11 @@ export function registerExpenseTools(ctx) {
           currency,
           round2((x.splits || []).find((s) => idOf(s.userId) === uid)?.share || 0),
           x.notes || "",
+          x.fx ? x.fx.originalAmountMinor && (Number(x.fx.originalAmountMinor) / 10 ** x.fx.originalMinorUnit) : x.originalAmount ?? "",
+          x.fx?.originalCurrency || x.currency || "",
+          x.fx?.rate || x.fxRate || "",
+          x.fx?.source || "",
+          x.fx?.effectiveDate || "",
         ].map(csvCell).join(","),
       );
       const spend = rows.filter((x) => !isSettlement(x));

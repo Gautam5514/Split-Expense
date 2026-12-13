@@ -1,6 +1,6 @@
 // Builds the PATCH /groups/:id/settings body for the Group settings screen.
-// Once a group has an expense, only the two switches may change, so that is
-// all we send (the server enforces the same rule - see applyExpenseLock).
+// Once a group has an expense, only the two switches (and, for trips, the
+// expense currency and time zone) may change, so that is all we send (the server enforces the same rule - see applyExpenseLock).
 
 export const SPLIT_LOCKED_NOTE =
   "Locked after the first expense. You can still pick a different split on each expense.";
@@ -14,8 +14,14 @@ export function validateDefaultSplit({ splitType, weights, members }) {
   return "";
 }
 
-export function buildSettingsPayload({ locked, receiptRequired, joinApproval, currency, splitType, weights, members, groupType, trip }) {
+export function buildSettingsPayload({ locked, receiptRequired, joinApproval, currency, splitType, weights, members, groupType, trip, fx }) {
   const settings = { receiptRequired: !!receiptRequired, joinApproval: !!joinApproval };
+  // Trips: the pre-selected expense currency and the trip's time zone never
+  // change a posted amount, so they stay editable after the first expense.
+  if (groupType === "trip" && fx) {
+    settings.defaultExpenseCurrency = fx.defaultExpenseCurrency && fx.defaultExpenseCurrency !== currency ? fx.defaultExpenseCurrency : null;
+    settings.tripTimezone = fx.tripTimezone || null;
+  }
   if (locked) return { settings };
 
   settings.currency = currency;

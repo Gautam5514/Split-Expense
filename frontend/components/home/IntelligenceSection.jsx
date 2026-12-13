@@ -27,7 +27,7 @@ export default function IntelligenceSection() {
       <div className={styles.grid}>
         {SKILLS.map((skill, index) => <article key={skill.id} className={styles.card}>
           <div className={styles.copy}><div className={styles.label}><h3>{skill.name}</h3><span>0{index + 1}</span></div><h4>{skill.title}</h4><p>{skill.description}</p></div>
-          <div className={styles.visual}><div className={styles.visualGlow} /><img src={`/intelligence/${skill.id}.svg`} alt="" width="480" height="300" loading="lazy" decoding="async" /></div>
+          <div className={styles.visual}><div className={styles.visualGlow} /><img className="landing-flip" src={`/intelligence/${skill.id}.svg`} alt="" width="480" height="300" loading="lazy" decoding="async" /></div>
         </article>)}
       </div>
     </div>

@@ -5,7 +5,8 @@
 export default function PageHeroShell({ as: Tag = "section", className = "", fadeBottom = false, children }) {
   return (
     <Tag className={`relative flex w-full flex-col items-center overflow-hidden bg-black ${className}`}>
-      <div className="absolute inset-0 z-0" style={{ background: "linear-gradient(180deg, #000 0%, #2F2C2A 67%)" }} />
+      {/* page-hero-band: recoloured for the white + indigo look in app/globals.css */}
+      <div className="page-hero-band absolute inset-0 z-0" style={{ background: "linear-gradient(180deg, #000 0%, #2F2C2A 67%)" }} />
       <div
         className="pointer-events-none absolute -left-[218px] -right-[218px] bottom-0 top-[45%] z-[4]"
         style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, #000 83.35%)" }}

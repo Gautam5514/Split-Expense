@@ -2,6 +2,8 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { getRate } from "../utils/fxRates.js";
+import { adminAuthMiddleware } from "../middleware/adminAuthMiddleware.js";
+import { fxHealth } from "../services/fxService.js";
 
 const router = express.Router();
 
@@ -25,5 +27,9 @@ router.get("/", authMiddleware, fxLimiter, async (req, res) => {
     res.status(err.status || 500).json({ message: err.message });
   }
 });
+
+// GET /api/fx/stats (admin) - provider calls/failures, cache hits, quotes with
+// no published rate, and how often people override (manual rate / amount charged).
+router.get("/stats", adminAuthMiddleware, (req, res) => res.json(fxHealth()));
 
 export default router;
