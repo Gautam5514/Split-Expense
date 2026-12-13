@@ -7,16 +7,16 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 // Single bright accent (AXIOM-style chartreuse) used sparingly.
-const ACCENT = "#22d3ee";
+const ACCENT = "#abb7ff";
 
 // Surface colors are applied as INLINE styles (not Tailwind classes) so the
 // card, image stage, and borders always paint with a clear contrast against
 // the black section - independent of any Tailwind JIT/cache state.
-const CARD_BG = "linear-gradient(180deg, #16181c 0%, #101216 100%)";
-const CARD_BORDER = "1px solid rgba(255,255,255,0.10)";
-const CARD_SHADOW = "0 24px 60px -24px rgba(0,0,0,0.9)";
-const STAGE_BG = "#070809"; // thin-black image stage, recessed inside the card
-const STAGE_BORDER = "1px solid rgba(255,255,255,0.08)";
+const CARD_BG = "var(--hw-card-bg, linear-gradient(180deg, #16181c 0%, #101216 100%))";
+const CARD_BORDER = "1px solid var(--hw-card-border, rgba(255,255,255,0.10))";
+const CARD_SHADOW = "var(--hw-card-shadow, 0 24px 60px -24px rgba(0,0,0,0.9))";
+const STAGE_BG = "var(--hw-stage-bg, #070809)"; // thin-black image stage, recessed inside the card
+const STAGE_BORDER = "1px solid var(--hw-stage-border, rgba(255,255,255,0.08))";
 
 const STEPS = [
   {
@@ -55,7 +55,7 @@ function DotGrid() {
       {Array.from({ length: 9 }).map((_, i) => (
         <span
           key={i}
-          style={{ width: 3, height: 3, borderRadius: 9999, backgroundColor: "rgba(255,255,255,0.4)" }}
+          style={{ width: 3, height: 3, borderRadius: 9999, backgroundColor: "var(--hw-dot, rgba(255,255,255,0.4))" }}
         />
       ))}
     </div>
@@ -68,7 +68,7 @@ function DotGrid() {
 function Crosshair({ className = "" }) {
   return (
     <span className={`axiom-cross absolute z-20 flex items-center justify-center w-4 h-4 pointer-events-none ${className}`}>
-      <Plus size={30} strokeWidth={2.75} style={{ color: "rgba(255,255,255,0.55)" }} />
+      <Plus size={30} strokeWidth={2.75} style={{ color: "var(--hw-cross, rgba(255,255,255,0.55))" }} />
     </span>
   );
 }
@@ -97,8 +97,8 @@ export default function HowItWorksSection() {
       `}</style>
 
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] rounded-full blur-[150px]" style={{ background: "rgba(34,211,238,0.06)" }} />
-        <div className="absolute bottom-1/4 right-1/5 w-[500px] h-[500px] rounded-full blur-[140px]" style={{ background: "rgba(8,145,178,0.05)" }} />
+        <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] rounded-full blur-[150px]" style={{ background: "rgba(171,183,255,0.06)" }} />
+        <div className="absolute bottom-1/4 right-1/5 w-[500px] h-[500px] rounded-full blur-[140px]" style={{ background: "rgba(118,122,199,0.05)" }} />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
@@ -113,7 +113,7 @@ export default function HowItWorksSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.7, delay: 0.08 * i, ease: [0.16, 1, 0.3, 1] }}
-              className="group axiom-card relative flex flex-col rounded p-4 sm:p-5"
+              className="landing-keep-dark how-card group axiom-card relative flex flex-col rounded p-4 sm:p-5"
               style={{ background: CARD_BG, border: CARD_BORDER, boxShadow: CARD_SHADOW }}
             >
               {/* Four corner crosshairs, set just outside each corner with a
@@ -126,8 +126,8 @@ export default function HowItWorksSection() {
               {/* Card header: dot matrix + hairline */}
               <div className="flex items-center gap-3.5 px-1 pt-1 pb-4">
                 <DotGrid />
-                <span className="flex-1 h-px" style={{ backgroundColor: "rgba(255,255,255,0.12)" }} />
-                <span className="font-mono text-[11px] font-bold" style={{ color: "rgba(255,255,255,0.35)" }}>{step.index}</span>
+                <span className="flex-1 h-px" style={{ backgroundColor: "var(--hw-rule, rgba(255,255,255,0.12))" }} />
+                <span className="font-mono text-[11px] font-bold" style={{ color: "var(--hw-index, rgba(255,255,255,0.35))" }}>{step.index}</span>
               </div>
 
               {/* Image stage - thin black, recessed within the card */}
@@ -136,7 +136,7 @@ export default function HowItWorksSection() {
                 style={{ background: STAGE_BG, border: STAGE_BORDER }}
               >
                 {/* Faint top light so the transparent diagram has depth */}
-                <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 25%, rgba(255,255,255,0.05), transparent 60%)" }} />
+                <div className="absolute inset-0" style={{ background: "var(--hw-stage-glow, radial-gradient(ellipse at 50% 25%, rgba(255,255,255,0.05), transparent 60%))" }} />
                 <div
                   className="axiom-float absolute inset-0 flex items-center justify-center"
                   style={{ animation: `axiom-float 6.5s ease-in-out ${i * 0.7}s infinite` }}
@@ -145,13 +145,13 @@ export default function HowItWorksSection() {
                     src={step.image}
                     alt={step.title}
                     loading="lazy"
-                    className="w-full h-full object-contain p-2.5 sm:p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className="how-diagram w-full h-full object-contain p-2.5 sm:p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                 </div>
                 {/* Phase tag */}
                 <span
                   className="absolute top-3 left-3 font-mono text-[9px] font-bold uppercase tracking-[0.18em] backdrop-blur-sm px-2 py-1 rounded-sm"
-                  style={{ color: "rgba(255,255,255,0.85)", backgroundColor: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.12)" }}
+                  style={{ color: "var(--hw-tag-fg, rgba(255,255,255,0.85))", backgroundColor: "var(--hw-tag-bg, rgba(255,255,255,0.07))", border: "1px solid var(--hw-tag-border, rgba(255,255,255,0.12))" }}
                 >
                   {step.phase}
                 </span>
@@ -159,25 +159,25 @@ export default function HowItWorksSection() {
 
               {/* Text block */}
               <div className="flex flex-col flex-1 px-1 pt-6">
-                <h3 className="font-mono font-bold uppercase text-xl sm:text-2xl tracking-tight" style={{ color: "#ffffff" }}>
+                <h3 className="font-mono font-bold uppercase text-xl sm:text-2xl tracking-tight" style={{ color: "var(--hw-title, #ffffff)" }}>
                   {step.title}
                 </h3>
-                <p className="mt-3 font-mono text-[11px] sm:text-xs leading-[1.75] uppercase tracking-wide" style={{ color: "rgba(255,255,255,0.55)" }}>
+                <p className="mt-3 font-mono text-[11px] sm:text-xs leading-[1.75] uppercase tracking-wide" style={{ color: "var(--hw-desc, rgba(255,255,255,0.55))" }}>
                   {step.desc}
                 </p>
 
                 {/* Compact CTA with corner arrow */}
                 <button
                   onClick={() => router.push(step.href)}
-                  className="mt-7 inline-flex items-center gap-2 self-start rounded-full pl-4 pr-2.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer"
-                  style={{ color: "#ffffff", backgroundColor: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.15)" }}
+                  className="how-cta mt-7 inline-flex items-center gap-2 self-start rounded-full pl-4 pr-2.5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer"
+                  style={{ color: "var(--hw-cta-fg, #ffffff)", backgroundColor: "var(--hw-cta-bg, rgba(255,255,255,0.06))", border: "1px solid var(--hw-cta-border, rgba(255,255,255,0.15))" }}
                 >
                   {step.cta}
                   <span
                     className="flex items-center justify-center w-5 h-5 rounded-full transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    style={{ backgroundColor: ACCENT }}
+                    style={{ backgroundColor: `var(--hw-accent, ${ACCENT})` }}
                   >
-                    <ArrowUpRight className="w-3 h-3" strokeWidth={3} style={{ color: "#031a20" }} />
+                    <ArrowUpRight className="w-3 h-3" strokeWidth={3} style={{ color: "var(--hw-accent-fg, #131526)" }} />
                   </span>
                 </button>
               </div>

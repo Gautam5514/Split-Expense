@@ -131,7 +131,7 @@ export default async function BlogPostPage({ params }) {
       {/* ── Article hero: landing page treatment, both stones ── */}
       <header className="relative w-full overflow-hidden flex flex-col items-center bg-black pt-28 sm:pt-36 pb-32 sm:pb-44">
         <div
-          className="absolute inset-x-0 top-0 bottom-0 z-0"
+          className="page-hero-band absolute inset-x-0 top-0 bottom-0 z-0"
           style={{ background: "linear-gradient(180deg, #000 0%, #2F2C2A 67%)" }}
         />
         <div
@@ -141,9 +141,9 @@ export default async function BlogPostPage({ params }) {
 
         <div className="relative z-10 w-full max-w-3xl mx-auto px-4 sm:px-6 md:px-8 flex flex-col items-center text-center">
           <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+            <Link href="/" className="tap-area hover:text-white transition-colors">Home</Link>
             <span aria-hidden>/</span>
-            <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
+            <Link href="/blog" className="tap-area hover:text-white transition-colors">Blog</Link>
             <span aria-hidden>/</span>
             <span className="text-cyan-400">{post.category}</span>
           </nav>
@@ -220,7 +220,7 @@ export default async function BlogPostPage({ params }) {
                         href={link.href}
                         target={link.href.startsWith("http") ? "_blank" : undefined}
                         rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-white/70 transition-colors hover:border-cyan-400/30 hover:text-white"
+                        className="tap-area inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] px-3.5 py-1.5 text-xs font-semibold text-white/70 transition-colors hover:border-cyan-400/30 hover:text-white"
                       >
                         {Icon && <Icon className="h-3.5 w-3.5" />}
                         {link.label}
@@ -345,7 +345,7 @@ export default async function BlogPostPage({ params }) {
           ))}
         </div>
         <p className="mt-8 text-center">
-          <Link href="/blog" className="text-sm font-bold text-white/60 hover:text-cyan-400 transition-colors">
+          <Link href="/blog" className="tap-area text-sm font-bold text-white/60 hover:text-cyan-400 transition-colors">
             ← All articles
           </Link>
         </p>

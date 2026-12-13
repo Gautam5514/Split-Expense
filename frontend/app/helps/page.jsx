@@ -8,11 +8,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import useLandingLight from "@/lib/useLandingLight";
+import { HELP_TONES, HELP_TONE_ORDER, HERO_GLOW } from "@/components/help/helpTones";
 
 const FAQ_SECTIONS = [
   {
     id: "getting-started",
-    icon: <Rocket size={16} className="text-cyan-600 dark:text-cyan-400" />,
+    icon: <Rocket size={16} />,
     title: "Getting Started",
     questions: [
       {
@@ -31,7 +33,7 @@ const FAQ_SECTIONS = [
   },
   {
     id: "managing-groups",
-    icon: <Users size={16} className="text-cyan-600 dark:text-cyan-400" />,
+    icon: <Users size={16} />,
     title: "Managing Groups",
     questions: [
       {
@@ -50,7 +52,7 @@ const FAQ_SECTIONS = [
   },
   {
     id: "splitting",
-    icon: <SplitSquareHorizontal size={16} className="text-cyan-600 dark:text-cyan-400" />,
+    icon: <SplitSquareHorizontal size={16} />,
     title: "Splitting Expenses",
     questions: [
       {
@@ -65,7 +67,7 @@ const FAQ_SECTIONS = [
   },
   {
     id: "balances",
-    icon: <Wallet size={16} className="text-cyan-600 dark:text-cyan-400" />,
+    icon: <Wallet size={16} />,
     title: "Balances & Settlements",
     questions: [
       {
@@ -84,7 +86,7 @@ const FAQ_SECTIONS = [
   },
   {
     id: "account",
-    icon: <Settings size={16} className="text-cyan-600 dark:text-cyan-400" />,
+    icon: <Settings size={16} />,
     title: "Account & Settings",
     questions: [
       {
@@ -102,6 +104,7 @@ const FAQ_SECTIONS = [
 export default function HelpPage() {
   const [query, setQuery]       = useState("");
   const [openItem, setOpenItem] = useState({ section: "getting-started", index: 0 });
+  const landingLight = useLandingLight();
 
   const toggle = (sectionId, index) => {
     const isSame = openItem?.section === sectionId && openItem?.index === index;
@@ -120,127 +123,154 @@ export default function HelpPage() {
     })).filter((s) => s.questions.length > 0);
   }, [query]);
 
+  const toneFor = (id) => {
+    const i = FAQ_SECTIONS.findIndex((s) => s.id === id);
+    return HELP_TONES[HELP_TONE_ORDER[(i < 0 ? 0 : i) % HELP_TONE_ORDER.length]];
+  };
+
   return (
-    <div className="min-h-screen bg-background pt-8 pb-28 sm:pb-20 px-3 sm:px-4">
-      <div className="max-w-xl mx-auto space-y-5">
+    // Logged-out (white look): clear the fixed marketing navbar; logged-in pages
+    // already get top padding from MainWrapper.
+    <div className={`${landingLight ? "dark theme-scope help-page pt-28 " : "pt-8 "}min-h-screen bg-background pb-28 sm:pb-20 px-3 sm:px-4`}>
+      <div className="max-w-2xl mx-auto space-y-5">
 
         {/* Header */}
-        <div className="text-center space-y-2 pt-2">
-          <div className="w-14 h-14 rounded-full border-2 border-cyan-600/40 bg-card flex items-center justify-center mx-auto shadow-sm">
-            <HelpCircle size={26} className="text-cyan-600 dark:text-cyan-400" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-foreground">Help Center</h1>
-          <p className="text-sm text-muted-foreground">Find answers to common questions</p>
-        </div>
+        <div className="help-hero relative overflow-hidden rounded-3xl border border-indigo-500/15 bg-card px-6 py-9 text-center shadow-sm dark:border-indigo-400/15">
+          <div aria-hidden="true" className="help-glow pointer-events-none absolute inset-0" style={HERO_GLOW} />
+          <div className="relative">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 ring-1 ring-indigo-500/25 dark:bg-indigo-400/10 dark:text-indigo-300 dark:ring-indigo-400/30">
+              <HelpCircle size={26} />
+            </div>
+            <h1 className="help-title text-3xl font-extrabold tracking-tight text-foreground">
+              How can we{" "}
+              <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-indigo-300 dark:to-violet-300">help?</span>
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">Find answers to common questions</p>
 
-        {/* Search */}
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search for help topics..."
-              className="w-full bg-card border border-border rounded pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500/50 transition shadow-sm"
-            />
+            {/* Search */}
+            <div className="relative mx-auto mt-6 max-w-md">
+              <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 dark:text-indigo-300" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search for help topics..."
+                className="w-full rounded-full border border-border bg-background py-3 pl-10 pr-4 text-sm pointer-coarse:text-base text-foreground shadow-sm placeholder:text-muted-foreground transition focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:focus:border-indigo-400"
+              />
+            </div>
+
+            {/* Topic chips */}
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {FAQ_SECTIONS.map((section) => (
+                <a
+                  key={section.id}
+                  href={`#${section.id}`}
+                  className={`tap-area inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 transition-transform hover:-translate-y-0.5 help-chip ${toneFor(section.id).chip}`}
+                >
+                  {section.icon}
+                  {section.title}
+                </a>
+              ))}
+            </div>
           </div>
-          <button
-            type="button"
-            className="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded transition cursor-pointer shadow-sm shrink-0"
-          >
-            Search
-          </button>
         </div>
 
         {/* FAQ Sections */}
         {filtered.length === 0 ? (
-          <div className="bg-card border border-border rounded-2xl p-10 text-center shadow-sm">
+          <div className="lp-card bg-card border border-border rounded-3xl p-10 text-center shadow-sm">
             <HelpCircle size={32} className="mx-auto text-muted-foreground/30 mb-3" />
             <p className="text-sm font-semibold text-foreground mb-1">No results found</p>
             <p className="text-xs text-muted-foreground">Try different keywords or browse sections below.</p>
           </div>
         ) : (
-          filtered.map((section) => (
-            <div
-              key={section.id}
-              className="bg-card border border-border rounded-xl shadow-sm overflow-hidden"
-            >
-              {/* Section header */}
-              <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border">
-                {section.icon}
-                <h2 className="text-sm font-bold text-foreground">{section.title}</h2>
-              </div>
+          filtered.map((section) => {
+            const tone = toneFor(section.id);
+            return (
+              <div
+                id={section.id}
+                key={section.id}
+                className="lp-card scroll-mt-28 bg-card border border-border rounded-3xl shadow-sm overflow-hidden"
+              >
+                {/* Section header */}
+                <div className="flex items-center gap-3 px-5 py-4 border-b border-border">
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-xl ring-1 help-chip ${tone.chip}`}>{section.icon}</span>
+                  <h2 className="text-sm font-bold text-foreground">{section.title}</h2>
+                  <span className="ml-auto rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">{section.questions.length}</span>
+                </div>
 
-              {/* Questions */}
-              <div className="divide-y divide-border">
-                {section.questions.map((item, idx) => {
-                  const isOpen = openItem?.section === section.id && openItem?.index === idx;
-                  return (
-                    <div key={idx}>
-                      <button
-                        type="button"
-                        onClick={() => toggle(section.id, idx)}
-                        className="w-full flex items-center justify-between px-5 py-4 text-left text-sm font-medium text-foreground hover:bg-slate-50 dark:hover:bg-slate-800/50 transition cursor-pointer"
-                      >
-                        <span>{item.q}</span>
-                        {isOpen
-                          ? <ChevronUp size={16} className="text-muted-foreground shrink-0 ml-3" />
-                          : <ChevronDown size={16} className="text-muted-foreground shrink-0 ml-3" />
-                        }
-                      </button>
+                {/* Questions */}
+                <div className="divide-y divide-border">
+                  {section.questions.map((item, idx) => {
+                    const isOpen = openItem?.section === section.id && openItem?.index === idx;
+                    return (
+                      <div key={idx} className={`relative transition-colors ${isOpen ? `help-open ${tone.soft}` : ""}`}>
+                        <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 transition-opacity help-bar ${tone.bar} ${isOpen ? "opacity-100" : "opacity-0"}`} />
+                        <button
+                          type="button"
+                          onClick={() => toggle(section.id, idx)}
+                          aria-expanded={isOpen}
+                          className="w-full flex items-center justify-between px-5 py-4 text-left text-sm font-medium text-foreground hover:bg-muted/60 transition cursor-pointer"
+                        >
+                          <span>{item.q}</span>
+                          {isOpen
+                            ? <ChevronUp size={16} className="text-muted-foreground shrink-0 ml-3" />
+                            : <ChevronDown size={16} className="text-muted-foreground shrink-0 ml-3" />
+                          }
+                        </button>
 
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.2, ease: "easeInOut" }}
-                            className="overflow-hidden"
-                          >
-                            <p className="px-5 pb-4 text-sm text-muted-foreground leading-relaxed">
-                              {item.a}
-                            </p>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
+                        <AnimatePresence initial={false}>
+                          {isOpen && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.2, ease: "easeInOut" }}
+                              className="overflow-hidden"
+                            >
+                              <p className="px-5 pb-4 text-sm text-muted-foreground leading-relaxed">
+                                {item.a}
+                              </p>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
 
-        {/* Still need help CTA */}
-        <div className="bg-card border border-border rounded-xl shadow-sm p-8 flex flex-col items-center text-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-            <Headphones size={22} className="text-cyan-600 dark:text-cyan-400" />
+        {/* Still need help CTA: exact colours, never flipped */}
+        <div className="help-cta landing-keep-dark relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 p-8 flex flex-col items-center text-center gap-3 shadow-[0_24px_60px_-28px_rgba(79,70,229,0.7)]">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
+          <div className="relative w-12 h-12 rounded-2xl bg-white/15 ring-1 ring-white/25 flex items-center justify-center">
+            <Headphones size={22} className="text-white" />
           </div>
-          <div>
-            <p className="text-base font-bold text-foreground">Still need help?</p>
-            <p className="text-sm text-muted-foreground mt-0.5">Our support team is ready to assist you.</p>
+          <div className="relative">
+            <p className="text-lg font-extrabold text-white">Still need help?</p>
+            <p className="text-sm text-indigo-100 mt-0.5">Our support team is ready to assist you.</p>
           </div>
 
-          <div className="flex gap-2.5 flex-wrap justify-center mt-1">
+          <div className="relative flex gap-2.5 flex-wrap justify-center mt-1">
             <a
               href="mailto:support@splitease.app"
-              className="flex items-center gap-1.5 px-5 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded transition shadow-sm cursor-pointer"
+              className="help-cta-btn flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-indigo-700 text-sm font-bold shadow-sm transition-transform hover:-translate-y-0.5 cursor-pointer"
             >
               <Mail size={14} />
               Email Support
             </a>
             <Link
               href="/ai"
-              className="flex items-center gap-1.5 px-5 py-2.5 border border-border text-foreground text-sm font-semibold rounded hover:bg-muted transition cursor-pointer"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-white/30 text-white text-sm font-semibold hover:bg-white/10 transition cursor-pointer"
             >
               <BookOpen size={14} />
               View Documentation
             </Link>
           </div>
 
-          <p className="text-xs text-muted-foreground mt-1">support@splitease.app</p>
+          <p className="relative text-xs text-indigo-100/80 mt-1">support@splitease.app</p>
         </div>
 
       </div>

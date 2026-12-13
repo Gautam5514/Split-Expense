@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Coffee, HeartHandshake, PiggyBank, ShieldCheck, Github, Linkedin, Twitter, Instagram, Code, UserCheck } from "lucide-react";
@@ -93,9 +94,14 @@ export default function AboutPageClient() {
             {/* Founder Image */}
             <div className="relative shrink-0">
               <div className="absolute -inset-1.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-purple-500 opacity-60 blur-md" />
-              <img
+              {/* next/image, as on the founder's blog article: the file is a 1.6 MB PNG and
+                  the card shows it at 176-208px, so each screen gets a copy of the size it needs */}
+              <Image
                 src="/blog/gautam-pandit-portrait.png"
                 alt="Gautam Pandit - Founder and Developer of SplitEase"
+                width={208}
+                height={208}
+                sizes="(min-width: 640px) 208px, 176px"
                 className="relative size-44 sm:size-52 rounded-2xl object-cover object-top border border-white/20 shadow-2xl"
               />
             </div>
@@ -121,7 +127,7 @@ export default function AboutPageClient() {
                   href="https://github.com/Gautam5514"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+                  className="tap-area-y inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
                 >
                   <Github size={14} /> GitHub
                 </a>
@@ -129,7 +135,7 @@ export default function AboutPageClient() {
                   href="https://www.linkedin.com/in/gautam-pandit-4b185224b/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+                  className="tap-area-y inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
                 >
                   <Linkedin size={14} /> LinkedIn
                 </a>
@@ -137,7 +143,7 @@ export default function AboutPageClient() {
                   href="https://x.com/Gautamp5514"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+                  className="tap-area-y inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
                 >
                   <Twitter size={14} /> X / Twitter
                 </a>
@@ -145,13 +151,13 @@ export default function AboutPageClient() {
                   href="https://www.instagram.com/gautamp5514/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+                  className="tap-area-y inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
                 >
                   <Instagram size={14} /> Instagram
                 </a>
                 <a
                   href="/blog/gautam-pandit-founder-splitease-story"
-                  className="inline-flex items-center gap-2 rounded-full border border-cyan-500/40 bg-cyan-500/20 px-4 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-500/30 transition-colors"
+                  className="tap-area-y inline-flex items-center gap-2 rounded-full border border-cyan-500/40 bg-cyan-500/20 px-4 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-500/30 transition-colors"
                 >
                   <Code size={14} /> Read Founder Story
                 </a>

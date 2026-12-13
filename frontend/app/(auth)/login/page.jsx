@@ -125,11 +125,11 @@ function OtpInput({ value, onChange, disabled }) {
           className="w-11 h-13 text-center text-xl font-bold text-white rounded-xl outline-none transition-all duration-200 disabled:opacity-50"
           style={{
             height: "52px",
-            background: digits[idx] ? "rgba(8,145,178,0.15)" : "rgba(255,255,255,0.04)",
+            background: digits[idx] ? "rgba(118,122,199,0.15)" : "rgba(255,255,255,0.04)",
             border: digits[idx]
-              ? "1.5px solid rgba(8,145,178,0.7)"
+              ? "1.5px solid rgba(118,122,199,0.7)"
               : "1.5px solid rgba(255,255,255,0.1)",
-            boxShadow: digits[idx] ? "0 0 0 3px rgba(8,145,178,0.12)" : "none",
+            boxShadow: digits[idx] ? "0 0 0 3px rgba(118,122,199,0.12)" : "none",
             caretColor: "transparent",
           }}
         />
@@ -332,9 +332,9 @@ export default function LoginPage() {
 
   // ── Shared field styles ───────────────────────────────────────────────────
   const fieldStyle = (name) => ({
-    background: focused === name ? "rgba(8,145,178,0.06)" : "rgba(255,255,255,0.04)",
-    borderColor: errors[name] ? "#f87171" : focused === name ? "rgba(8,145,178,0.6)" : "rgba(255,255,255,0.08)",
-    boxShadow: errors[name] ? "0 0 0 3px rgba(248,113,113,0.1)" : focused === name ? "0 0 0 3px rgba(8,145,178,0.1)" : "none",
+    background: focused === name ? "rgba(118,122,199,0.06)" : "rgba(255,255,255,0.04)",
+    borderColor: errors[name] ? "#f87171" : focused === name ? "rgba(118,122,199,0.6)" : "rgba(255,255,255,0.08)",
+    boxShadow: errors[name] ? "0 0 0 3px rgba(248,113,113,0.1)" : focused === name ? "0 0 0 3px rgba(118,122,199,0.1)" : "none",
   });
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -347,7 +347,7 @@ export default function LoginPage() {
         
         {/* Logo Header */}
         <div className="flex items-center gap-2.5 mt-2 mb-6 justify-center lg:justify-start">
-          <Link href="/" className="flex items-center gap-2 group">
+          <Link href="/" className="tap-area flex items-center gap-2 group">
             <div className="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center border border-white/10 group-hover:scale-105 transition-transform duration-200 bg-zinc-950 shrink-0">
               <BrandLogo className="w-full h-full object-cover" alt="SplitEase Logo" />
             </div>
@@ -389,10 +389,12 @@ export default function LoginPage() {
                 <div>
                   <input
                     type="email"
+                    name="email"
+                    autoComplete="username"
                     placeholder="Enter email address"
                     value={email}
                     onChange={(e) => { setEmail(e.target.value); clearError("email"); }}
-                    className="w-full bg-[#121212] text-white placeholder-slate-500 px-4 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm transition-all"
+                    className="w-full bg-[#121212] text-white placeholder-slate-500 px-4 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm pointer-coarse:text-base transition-all"
                   />
                   {errors.email && <p className="text-red-400 text-xs mt-1.5 ml-1">{errors.email}</p>}
                 </div>
@@ -402,15 +404,19 @@ export default function LoginPage() {
                   <div className="relative flex items-center">
                     <input
                       type={showPassword ? "text" : "password"}
+                      name="password"
+                      autoComplete="current-password"
                       placeholder="Enter password"
                       value={password}
                       onChange={(e) => { setPassword(e.target.value); clearError("password"); }}
-                      className="w-full bg-[#121212] text-white placeholder-slate-500 pl-4 pr-12 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm transition-all"
+                      className="w-full bg-[#121212] text-white placeholder-slate-500 pl-4 pr-12 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm pointer-coarse:text-base transition-all"
                     />
+                    {/* 44px tap area around the 18px icon; the icon stays where it was */}
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 text-slate-500 hover:text-slate-300 transition-colors"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-[3px] flex h-11 w-11 items-center justify-center text-slate-500 hover:text-slate-300 transition-colors"
                     >
                       {showPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
                     </button>
@@ -431,20 +437,20 @@ export default function LoginPage() {
               <div className="mt-5 flex justify-between items-center text-xs">
                 <p className="text-slate-500">
                   New to SplitEase?{" "}
-                  <Link href="/register" className="text-white font-bold hover:underline">Sign up</Link>
+                  <Link href="/register" className="tap-area text-white font-bold hover:underline">Sign up</Link>
                 </p>
                 <button
                   type="button"
                   onClick={() => { setStep("forgot"); setForgotEmail(""); setErrors({}); }}
-                  className="text-slate-400 hover:text-white transition-colors cursor-pointer outline-none font-bold"
+                  className="tap-area text-slate-400 hover:text-white transition-colors cursor-pointer outline-none font-bold"
                 >
                   Forgot password?
                 </button>
               </div>
 
-              <div className="mt-6 border-t border-white/[0.05] pt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[10px] font-bold text-slate-500">
-                <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-                <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+              <div className="mt-6 border-t border-white/[0.05] pt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs sm:gap-x-4 sm:text-[10px] font-bold text-slate-500">
+                <Link href="/privacy" className="tap-area hover:text-white transition-colors">Privacy Policy</Link>
+                <Link href="/terms" className="tap-area hover:text-white transition-colors">Terms of Service</Link>
               </div>
             </>
           )}
@@ -453,7 +459,7 @@ export default function LoginPage() {
           {LOGIN_OTP_ENABLED && step === "otp" && (
             <>
               <div className="text-center mb-6">
-                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(8,145,178,0.08)", border: "1px solid rgba(8,145,178,0.2)" }}>
+                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(118,122,199,0.08)", border: "1px solid rgba(118,122,199,0.2)" }}>
                   <ShieldCheck className="w-8 h-8 text-sky-400 animate-pulse" />
                 </div>
                 <h2 className="text-2xl font-extrabold text-white tracking-tight mb-2">Verify it's you</h2>
@@ -485,7 +491,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={handleResendOtp}
                     disabled={resendCooldown > 0}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer outline-none"
+                    className="tap-area inline-flex items-center gap-1.5 text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer outline-none"
                     style={{ color: resendCooldown > 0 ? "#64748B" : "#FFF" }}
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -496,7 +502,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => { setStep("login"); setOtp(""); setErrors({}); }}
-                  className="text-xs text-slate-400 hover:text-white transition-colors font-bold cursor-pointer outline-none"
+                  className="tap-area text-xs text-slate-400 hover:text-white transition-colors font-bold cursor-pointer outline-none"
                 >
                   ← Back to Sign in
                 </button>
@@ -516,10 +522,12 @@ export default function LoginPage() {
                 <div>
                   <input
                     type="email"
+                    name="email"
+                    autoComplete="email"
                     placeholder="Enter email address"
                     value={forgotEmail}
                     onChange={(e) => { setForgotEmail(e.target.value); clearError("forgotEmail"); }}
-                    className="w-full bg-[#121212] text-white placeholder-slate-500 px-4 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm transition-all"
+                    className="w-full bg-[#121212] text-white placeholder-slate-500 px-4 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm pointer-coarse:text-base transition-all"
                   />
                   {errors.forgotEmail && <p className="text-red-400 text-xs mt-1.5 ml-1">{errors.forgotEmail}</p>}
                 </div>
@@ -536,7 +544,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => { setStep("login"); setErrors({}); }}
-                className="mt-6 w-full text-center text-xs text-slate-400 hover:text-white font-bold transition-colors cursor-pointer outline-none"
+                className="tap-area mt-6 w-full text-center text-xs text-slate-400 hover:text-white font-bold transition-colors cursor-pointer outline-none"
               >
                 ← Return to Sign in
               </button>
@@ -567,14 +575,14 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={handleForgotSubmit}
-                  className="text-xs text-slate-400 hover:text-white transition-colors cursor-pointer outline-none font-bold block mx-auto"
+                  className="tap-area text-xs text-slate-400 hover:text-white transition-colors cursor-pointer outline-none font-bold block mx-auto"
                 >
                   Didn't receive it? <span className="text-white hover:underline">Resend reset link</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => { setStep("login"); setErrors({}); }}
-                  className="text-sm text-sky-400 hover:text-sky-300 transition-colors font-bold cursor-pointer outline-none block mx-auto"
+                  className="tap-area text-sm text-sky-400 hover:text-sky-300 transition-colors font-bold cursor-pointer outline-none block mx-auto"
                 >
                   ← Return to Sign in
                 </button>

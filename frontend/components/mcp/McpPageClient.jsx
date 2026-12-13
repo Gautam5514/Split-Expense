@@ -28,14 +28,16 @@ const MCP_URL = process.env.NEXT_PUBLIC_MCP_URL || `${API_URL}/mcp`;
 
 /* ── Official brand marks (transparent PNGs in /public/mcp) ── */
 
-const makeMark = (src) =>
+// `mono` marks are plain white; on the white marketing look they turn dark
+// with the page (landing-flip) instead of vanishing on the light tiles.
+const makeMark = (src, mono = false) =>
   function Mark({ className = "h-7 w-7" }) {
-    return <img src={src} alt="" aria-hidden="true" className={`object-contain ${className}`} />;
+    return <img src={src} alt="" aria-hidden="true" className={`${mono ? "landing-flip " : ""}object-contain ${className}`} />;
   };
 const ClaudeMark = makeMark("/mcp/claude.png");
-const ChatGPTMark = makeMark("/mcp/chatgpt.png");
+const ChatGPTMark = makeMark("/mcp/chatgpt.png", true);
 const GeminiMark = makeMark("/mcp/gemini.png");
-const GrokMark = makeMark("/mcp/grok.svg");
+const GrokMark = makeMark("/mcp/grok.svg", true);
 function AnyAppMark({ className = "h-7 w-7" }) {
   return (
     <span aria-hidden="true" className={`flex items-center justify-center rounded-lg bg-cyan-400/15 text-cyan-300 ${className}`}>
@@ -231,14 +233,14 @@ const ASSISTANTS = [
     glow: "bg-cyan-500/15",
     theme: {
       bg: "linear-gradient(160deg, #0B1F26 0%, #070F12 100%)",
-      border: "rgba(34,211,238,0.32)",
-      glow: "rgba(34,211,238,0.2)",
+      border: "rgba(171,183,255,0.32)",
+      glow: "rgba(171,183,255,0.2)",
       text: "#E6FAFD",
       muted: "rgba(230,250,253,0.62)",
-      accent: "#22D3EE",
-      btnBg: "#22D3EE",
+      accent: "#ABB7FF",
+      btnBg: "#ABB7FF",
       btnText: "#031317",
-      chip: "rgba(34,211,238,0.12)",
+      chip: "rgba(171,183,255,0.12)",
     },
     clients: OTHER_CLIENTS,
     note: "SplitEase works with any app that supports remote MCP servers with OAuth sign-in.",
@@ -253,7 +255,7 @@ const CAPABILITIES = [
   {
     title: "Your groups",
     desc: "List every group you are in and who is in them.",
-    rgb: "34,211,238",
+    rgb: "171,183,255",
     rows: [
       { a: "G", l: "Goa Trip", r: "5 members" },
       { a: "F", l: "Flatmates", r: "3 members" },
@@ -295,7 +297,7 @@ const CAPABILITIES = [
   {
     title: "Settle up",
     desc: "Record who paid whom. Payments you send wait for the other person to confirm.",
-    rgb: "45,212,191",
+    rgb: "153,183,255",
     chat: { q: "Aman paid me back for the cab", ok: "Recorded ₹640, settled" },
   },
   {
@@ -317,7 +319,7 @@ const CAPABILITIES = [
   {
     title: "Any currency",
     desc: "Paid in dollars or baht on a trip? Today's exchange rate is applied for you.",
-    rgb: "56,189,248",
+    rgb: "166,163,255",
     chat: { q: "Add $50 museum tickets to Goa Trip", ok: "Added ₹4,200 at today's rate" },
   },
   {
@@ -498,9 +500,10 @@ export default function McpPageClient() {
                   role="tab"
                   aria-selected={on}
                   onClick={() => setActive(id)}
+                  data-assistant={id}
                   style={on ? { borderColor: theme.border, background: theme.bg } : undefined}
                   className={`clickable flex min-w-[170px] flex-1 items-center gap-3 rounded-2xl border p-4 text-left transition-colors duration-300 lg:flex-none ${
-                    on ? "" : "border-white/[0.08] bg-[#0B0B0F] hover:border-white/20"
+                    on ? "landing-keep-dark mcp-brand" : "border-white/[0.08] bg-[#0B0B0F] hover:border-white/20"
                   }`}
                 >
                   <Mark className="h-7 w-7 shrink-0" />
@@ -513,8 +516,11 @@ export default function McpPageClient() {
             })}
           </div>
 
+          {/* landing-keep-dark: on the white look this panel stays the assistant's
+              own dark screen, so the brand colours below are shown as written */}
           <div
-            className="relative min-h-[360px] overflow-hidden rounded-2xl border p-6 transition-[background,border-color] duration-500 sm:p-8"
+            data-assistant={current.id}
+            className="landing-keep-dark mcp-brand relative min-h-[360px] overflow-hidden rounded-2xl border p-6 transition-[background,border-color] duration-500 sm:p-8"
             style={{ background: t.bg, borderColor: t.border, color: t.text }}
           >
             <div
@@ -636,11 +642,11 @@ export default function McpPageClient() {
             >
               {/* example preview */}
               <div
-                className="relative flex h-52 flex-col justify-center gap-2 overflow-hidden rounded-2xl border border-white/[0.06] p-4"
+                className="mcp-tile relative flex h-52 flex-col justify-center gap-2 overflow-hidden rounded-2xl border border-white/[0.06] p-4"
                 style={{ background: `linear-gradient(160deg, rgba(${item.rgb},0.2) 0%, rgba(${item.rgb},0.04) 55%, #070709 100%)` }}
               >
                 <div
-                  className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full blur-3xl"
+                  className="mcp-tile-glow pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full blur-3xl"
                   style={{ background: `rgba(${item.rgb},0.3)` }}
                 />
                 <span className="absolute right-3 top-2.5 font-mono text-[8px] font-bold uppercase tracking-[0.2em] text-white/25">
@@ -654,7 +660,7 @@ export default function McpPageClient() {
                     style={{ transitionDelay: `${r * 60}ms` }}
                   >
                     <span
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                      className="mcp-tile-chip flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
                       style={{ background: `rgba(${item.rgb},0.2)`, color: `rgb(${item.rgb})` }}
                     >
                       {row.a}
@@ -676,7 +682,7 @@ export default function McpPageClient() {
                       {item.chat.q}
                     </div>
                     <div
-                      className="relative max-w-[88%] rounded-2xl rounded-bl-md border px-3.5 py-2 text-xs font-semibold transition-transform duration-500 group-hover:translate-x-1"
+                      className="mcp-tile-reply relative max-w-[88%] rounded-2xl rounded-bl-md border px-3.5 py-2 text-xs font-semibold transition-transform duration-500 group-hover:translate-x-1"
                       style={{ borderColor: `rgba(${item.rgb},0.4)`, background: `rgba(${item.rgb},0.14)`, color: `rgb(${item.rgb})` }}
                     >
                       {item.chat.ok}
@@ -731,7 +737,7 @@ export default function McpPageClient() {
               transition={{ duration: 0.55, delay: i * 0.1, ease: "easeOut" }}
               className="rounded-2xl border border-white/[0.08] bg-[#0B0B0F] p-6"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20">
+              <span className="lp-tone-chip flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20">
                 <item.icon size={18} />
               </span>
               <h3 className="mt-4 text-base font-bold text-white">{item.title}</h3>
@@ -742,7 +748,7 @@ export default function McpPageClient() {
         <p className="mt-6 flex items-center gap-2 text-xs text-white/35">
           <CheckCircle2 size={14} className="text-emerald-400/70" />
           Need an account first?{" "}
-          <Link href="/register" className="font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline">
+          <Link href="/register" className="tap-area font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline">
             Sign up free
           </Link>
         </p>

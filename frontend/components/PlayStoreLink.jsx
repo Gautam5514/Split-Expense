@@ -22,7 +22,7 @@ export function PlayStoreButton({ className = "" }) {
       href={PLAY_STORE_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className={`clickable inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10 ${className}`}
+      className={`landing-play-button clickable inline-flex items-center gap-2 rounded-full border border-[#e5e5ed] bg-white px-6 py-3 text-sm font-bold text-[#202033] transition ${className}`}
     >
       <GooglePlayIcon className="h-5 w-5 shrink-0" />
       Get it on Google Play
@@ -60,7 +60,8 @@ export function PlayStoreIconLink({ className = "" }) {
       rel="noopener noreferrer"
       aria-label="Get SplitEase on Google Play"
       title="Get SplitEase on Google Play"
-      className={`w-[30px] h-[30px] flex items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.02] text-[#718096] hover:text-white hover:border-white/[0.2] hover:bg-white/[0.05] transition-all duration-300 ${className}`}
+      // 36px on phones like the social icons beside it, 30px from 640px up
+      className={`tap-area w-9 h-9 sm:w-[30px] sm:h-[30px] flex items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.02] text-[#718096] hover:text-white hover:border-white/[0.2] hover:bg-white/[0.05] transition-all duration-300 ${className}`}
     >
       <GooglePlayIcon className="w-3.5 h-3.5" />
     </a>

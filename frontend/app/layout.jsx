@@ -9,6 +9,8 @@ import { NotificationProvider } from "@/context/NotificationContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import CustomCursor from "@/components/CustomCursor";
 import InstallPrompt from "@/components/InstallPrompt";
+import ProductHuntBanner from "@/components/ProductHuntBanner";
+import LandingThemeSync from "@/components/LandingThemeSync";
 import AppThemeGate from "@/components/AppThemeGate";
 import AppFontGate from "@/components/AppFontGate";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -225,7 +227,7 @@ export default function RootLayout({ children }) {
             see ThemeContext) before first paint - prevents flash */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d)){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}if(localStorage.getItem('appMono')==='1'){document.documentElement.classList.add('app-mono');}}catch(e){}try{var a=JSON.parse(localStorage.getItem('seAccent')),h=/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i,r=document.documentElement;if(a&&typeof a.key==='string'&&a.key&&h.test(a.light)&&h.test(a.dark)){r.style.setProperty('--se-accent-light',a.light);r.style.setProperty('--se-accent-dark',a.dark);r.setAttribute('data-accent',a.key);}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d)){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}if(localStorage.getItem('appMono')==='1'){document.documentElement.classList.add('app-mono');}}catch(e){}var lp=location.pathname,la=false;try{la=localStorage.getItem('seAuthHint')==='1';}catch(e){}if(lp==='/'||(!la&&/^\\/(what-we-offer|blog|features|login|register|reset-password|mcp|about|careers|contact|cookies|legal|mobile-app|privacy|security|solutions|terms|how-it-works|platforms|downloadapp|help-center|helps)(\\/|$)/.test(lp))){document.documentElement.classList.add('landing-light','landing-indigo');}try{var a=JSON.parse(localStorage.getItem('seAccent')),h=/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i,r=document.documentElement;if(a&&typeof a.key==='string'&&a.key&&h.test(a.light)&&h.test(a.dark)){r.style.setProperty('--se-accent-light',a.light);r.style.setProperty('--se-accent-dark',a.dark);r.setAttribute('data-accent',a.key);}}catch(e){}})();`,
           }}
         />
         <ErrorBoundary>
@@ -260,6 +262,7 @@ export default function RootLayout({ children }) {
                     },
                   }}
                 />
+                <LandingThemeSync />
                 <MainWrapper>
                   {children}
                 </MainWrapper>
@@ -268,6 +271,7 @@ export default function RootLayout({ children }) {
                   <CustomCursor />
                   <MarketingScrollProgress />
                   <InstallPrompt />
+                  <ProductHuntBanner />
                 </ChromeGate>
                 <AutopilotWidget />
                 <AutopilotLaunch />

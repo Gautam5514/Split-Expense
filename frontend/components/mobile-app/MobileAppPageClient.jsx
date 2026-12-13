@@ -204,14 +204,10 @@ export default function MobileAppPageClient() {
 
       {/* Full-bleed phone showcase */}
       <section className="relative mx-auto max-w-6xl px-6 pt-4 text-center">
-        <motion.img
-          src="/mobile.webp"
-          alt="SplitEase running on an Android phone - groups, balances and chat"
-          {...fadeUp}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="mx-auto w-full max-w-md"
-          style={{ maskImage: "radial-gradient(ellipse 78% 80% at center, black 50%, rgba(0,0,0,0.35) 80%, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse 78% 80% at center, black 50%, rgba(0,0,0,0.35) 80%, transparent 100%)" }}
-        />
+        {/* lp-plate (app/globals.css): edge fade on the dark page, a clean frame on the white look */}
+        <motion.div {...fadeUp} transition={{ duration: 0.8, ease: "easeOut" }} className="lp-plate mx-auto w-full max-w-md">
+          <img src="/mobile.webp" alt="SplitEase running on an Android phone - groups, balances and chat" width={1672} height={941} className="landing-indigo-art block h-auto w-full" />
+        </motion.div>
       </section>
 
       {/* Why the app, not just the website */}
@@ -264,7 +260,7 @@ export default function MobileAppPageClient() {
                   />
                 </div>
                 <div className="p-6">
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${item.bg} ${item.color} ring-1 ${item.ring}`}>
+                  <span className={`lp-tone-chip flex h-9 w-9 items-center justify-center rounded-lg ${item.bg} ${item.color} ring-1 ${item.ring}`}>
                     <item.icon size={17} />
                   </span>
                   <h3 className="mt-3 flex items-center gap-1.5 text-base font-bold text-white">
@@ -279,12 +275,12 @@ export default function MobileAppPageClient() {
         </div>
       </section>
 
-      {/* QR download card */}
-      <section className="mx-auto max-w-3xl px-6 pt-24 sm:pt-32">
+      {/* QR download card. Hidden on phones (below 640px): a phone cannot scan its own
+          screen, and the Play Store buttons above and below do the same job there. */}
+      <section className="mx-auto hidden max-w-3xl px-6 pt-24 sm:block sm:pt-32">
         <motion.div
           {...fadeUp}
-          className="relative overflow-hidden rounded-3xl border border-white/10 px-6 py-12 text-center sm:px-12 sm:py-14"
-          style={{ background: "linear-gradient(180deg, #0d0d0d 0%, #050505 100%)" }}
+          className="lp-panel relative overflow-hidden rounded-3xl border border-white/10 bg-[linear-gradient(180deg,#0d0d0d_0%,#050505_100%)] px-6 py-12 text-center sm:px-12 sm:py-14"
         >
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_0%,rgba(255,255,255,0.05),transparent_70%)]" />
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
@@ -304,7 +300,7 @@ export default function MobileAppPageClient() {
             </div>
             <Link
               href="/downloadapp"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/40 transition-colors hover:text-white"
+              className="tap-area inline-flex items-center gap-1.5 text-xs font-semibold text-white/40 transition-colors hover:text-white"
             >
               Prefer a link? Open the download page
               <ArrowUpRight size={13} />

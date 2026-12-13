@@ -21,6 +21,12 @@ import {
   isDuplicateClientId,
 } from "../utils/offlineExpense.js";
 import { queueGroupStatement } from "../services/statementOutbox.js";
+import {
+  resolveExpenseFx, buildFxSplits, legacyFxDoc, reallocateSplits,
+  groupCurrencyOf, tripTimezoneOf, minorToNumber,
+} from "../services/fxService.js";
+import { todayIn } from "../utils/fxDates.js";
+import { minorToString } from "../utils/money.js";
 
 import { EXPENSE_CATEGORIES, SPLIT_TYPES, SUPPORTED_CURRENCIES } from "../utils/groupPresets.js";
 
@@ -45,6 +51,14 @@ const populateAdded = (id) =>
 const findByClientId = async (userId, clientId) => {
   const found = await Expense.findOne({ paidBy: userId, clientId }).select("_id").lean();
   return found ? populateAdded(found._id) : null;
+};
+
+// The `date` an expense is filed under. Offline sends keep the phone's time;
+// a bill dated in the trip's calendar (fx block) is filed at midday UTC of
+// that day, unless it is today, which keeps the real time.
+const expenseDateFor = ({ clientId, spentAt, group, localDate }) => {
+  if (localDate && localDate !== todayIn(tripTimezoneOf(group))) return new Date(`${localDate}T12:00:00Z`);
+  return clientId !== null ? resolveSpentAt(spentAt, group.createdAt) : new Date();
 };
 
 export const addExpense = async (req, res) => {
@@ -103,13 +117,20 @@ export const addExpense = async (req, res) => {
       return res.status(400).json({ field: "notes", message: "Notes must be under 500 characters." });
     if (description.trim().length > 200)
       return res.status(400).json({ field: "description", message: "Description must be under 200 characters." });
-    if (amount === undefined || amount === null || amount === "")
-      return res.status(400).json({ field: "amount", message: "Amount is required." });
-    const amt = Number(amount);
-    if (!Number.isFinite(amt) || amt <= 0)
-      return res.status(400).json({ field: "amount", message: "Amount must be a positive number." });
-    if (amt > 9999999)
-      return res.status(400).json({ field: "amount", message: "Amount exceeds the maximum limit of ₹99,99,999." });
+    // New multi-currency contract: `fx` carries the bill in the currency it was
+    // paid in, and the server works out the group amount (services/fxService.js).
+    const fxInput = req.body.fx ?? null;
+    if (fxInput !== null && (currency || originalAmount != null || fxRate != null))
+      return res.status(400).json({ field: "fx", message: "Send the currency details once." });
+    let amt = Number(amount);
+    if (fxInput === null) {
+      if (amount === undefined || amount === null || amount === "")
+        return res.status(400).json({ field: "amount", message: "Amount is required." });
+      if (!Number.isFinite(amt) || amt <= 0)
+        return res.status(400).json({ field: "amount", message: "Amount must be a positive number." });
+      if (amt > 9999999)
+        return res.status(400).json({ field: "amount", message: "Amount exceeds the maximum limit of ₹99,99,999." });
+    }
     if (category && !VALID_CATEGORIES.includes(category))
       return res.status(400).json({ field: "category", message: "Invalid category. Choose from: " + VALID_CATEGORIES.join(", ") + "." });
 
@@ -132,9 +153,24 @@ export const addExpense = async (req, res) => {
     if (group.settings?.receiptRequired && !fileUrl)
       return res.status(400).json({ field: "fileUrl", message: "This group requires a receipt photo for every expense." });
 
-    // 🔹 Foreign currency: the client sends the converted amount; re-derive it
-    // from the original + rate so the two can never disagree.
     const groupCurrency = group.settings?.currency || "INR";
+
+    // 🔹 Multi-currency (new contract): post exactly the previewed conversion,
+    // or refuse with a code the client turns into a fresh preview.
+    let fxDoc = null;
+    let fxGroupMinor = null;
+    let fxLocalDate = null;
+    if (fxInput !== null) {
+      const resolved = await resolveExpenseFx({ group, userId: uid, input: fxInput });
+      if (resolved.error) return res.status(resolved.error.status).json(resolved.error.body);
+      fxDoc = resolved.fx;
+      fxGroupMinor = resolved.groupMinor;
+      fxLocalDate = fxDoc?.expenseLocalDate || resolved.sameCurrency?.expenseLocalDate || null;
+      amt = minorToNumber(fxGroupMinor, groupCurrency);
+    }
+
+    // 🔹 Foreign currency (old contract): the client sends the converted
+    // amount; re-derive it from the original + rate so the two can never disagree.
     let fx = null;
     if (currency && currency !== groupCurrency) {
       if (!SUPPORTED_CURRENCIES.includes(currency))
@@ -147,6 +183,7 @@ export const addExpense = async (req, res) => {
       if (Math.abs(converted - amt) > 0.05)
         return res.status(400).json({ field: "amount", message: "Converted amount does not match the exchange rate." });
       fx = { currency, originalAmount: to2(orig), fxRate: rate };
+      fxDoc = legacyFxDoc({ currency, originalAmount: orig, fxRate: rate, amount: amt, groupCurrency });
     }
 
     // 🔹 OCR - uses persistent worker, no per-request init overhead
@@ -178,16 +215,31 @@ export const addExpense = async (req, res) => {
     // No split in the request -> the group's own split, chosen when the group
     // was created (equal / shares / percent) across all members.
     const useGroupSplit = requestedSplitType === undefined && !(participants?.length);
-    const { splitType: finalSplitType, splits } = useGroupSplit
-      ? defaultSplitFor(group, activeMemberIds, amt, payerId)
-      : {
-          splitType,
-          splits: buildSplits({ splitType, amount: amt, participants: part, exactSplits, percentSplits, sharesSplits, items, payerId }),
-        };
+    let finalSplitType, splits;
+    if (fxDoc && fxDoc.source !== "legacy_client") {
+      // Convert once, then split the converted total exactly.
+      const built = buildFxSplits({
+        group, useGroupSplit, splitType,
+        participantIds: useGroupSplit ? activeMemberIds : selected,
+        payerId, exactSplits, percentSplits, sharesSplits, items,
+        originalMinor: BigInt(fxDoc.originalAmountMinor), originalCurrency: fxDoc.originalCurrency,
+        groupMinor: fxGroupMinor, groupCurrency,
+      });
+      if (built.error) return res.status(built.error.status).json(built.error.body);
+      ({ splitType: finalSplitType, splits } = built);
+    } else {
+      ({ splitType: finalSplitType, splits } = useGroupSplit
+        ? defaultSplitFor(group, activeMemberIds, amt, payerId)
+        : {
+            splitType,
+            splits: buildSplits({ splitType, amount: amt, participants: part, exactSplits, percentSplits, sharesSplits, items, payerId }),
+          });
+    }
     const storedParticipants = useGroupSplit
       ? splits.map((sp) => new mongoose.Types.ObjectId(String(sp.userId)))
       : part;
 
+    // Item amounts are kept as entered (the original currency for fx bills).
     const itemRows = splitType === "itemized"
       ? items.map((it) => ({
           name: String(it.name || "Item").trim().slice(0, 100) || "Item",
@@ -208,13 +260,16 @@ export const addExpense = async (req, res) => {
       splits,
       items: itemRows,
       notes: typeof notes === "string" ? notes.trim() : "",
-      currency: fx?.currency || null,
-      originalAmount: fx?.originalAmount ?? null,
-      fxRate: fx?.fxRate ?? null,
+      // Flat fields stay filled so older app/web builds still show the original.
+      currency: fxDoc ? fxDoc.originalCurrency : fx?.currency || null,
+      originalAmount: fxDoc ? Number(minorToString(fxDoc.originalAmountMinor, fxDoc.originalCurrency)) : fx?.originalAmount ?? null,
+      fxRate: fxDoc ? Number(fxDoc.rate) : fx?.fxRate ?? null,
+      fx: fxDoc,
       imageUrl: fileUrl || null,
       ocrText,
-      // Offline expenses keep the day they happened, not the day they synced.
-      date: clientId !== null ? resolveSpentAt(req.body.spentAt, group.createdAt) : new Date(),
+      // Offline expenses keep the day they happened, not the day they synced;
+      // a dated foreign-currency bill keeps the day it was paid.
+      date: expenseDateFor({ clientId, spentAt: req.body.spentAt, group, localDate: fxLocalDate }),
       ...(clientId !== null && { clientId }),
     }, { actorId: uid, group });
 
@@ -230,9 +285,12 @@ export const addExpense = async (req, res) => {
     const recipients = allMembers.filter((id) => id !== String(uid));
     if (recipients.length > 0) {
       const isSettlement = description.toLowerCase().startsWith("settlement");
+      const amountText = fxDoc
+        ? `${fxDoc.originalCurrency} ${minorToString(fxDoc.originalAmountMinor, fxDoc.originalCurrency)} (≈ ${groupCurrency} ${minorToString(fxDoc.groupAmountMinor, groupCurrency)})`
+        : groupCurrency === "INR" ? `₹${amt}` : `${groupCurrency} ${amt}`;
       const notificationMessage = isSettlement
-        ? `${description} (₹${amt}) in "${group.name}"`
-        : `${req.user.name} added an expense "${description}" of ₹${amt} in "${group.name}"`;
+        ? `${description} (${amountText}) in "${group.name}"`
+        : `${req.user.name} added an expense "${description}" of ${amountText} in "${group.name}"`;
 
       void createNotification(
         recipients,
@@ -320,6 +378,8 @@ export const updateExpense = async (req, res) => {
     }
     if (description === undefined && category === undefined && notes === undefined)
       return res.status(400).json({ message: "Nothing to update." });
+    // Labels only: the amount, rate and split stay exactly as posted.
+    expense.lastEditedBy = found.uid;
     await expense.save();
     emitExpenseChange(expense.groupId, group.members.map(String));
     const populated = await Expense.findById(expense._id)
@@ -329,6 +389,101 @@ export const updateExpense = async (req, res) => {
     res.json(populated);
   } catch (err) {
     console.error("❌ updateExpense:", err.message);
+    res.status(500).json({ message: "Couldn't update that expense." });
+  }
+};
+
+// PATCH /api/expenses/:expenseId/fx - correct the conversion of a posted
+// foreign-currency bill, e.g. to the amount the card was actually charged:
+//   { override: { type: "actual_debit", groupAmount: "3048", reason? } }
+//   { override: { type: "manual_rate", rate: "2.54", reason? } }
+//   { quoteId, confirmStaleRate? }   (a fresh preview for the same bill)
+// The original amount, currency and date stay; the new group total is spread
+// over the same people in the same proportions, and the change is kept as a
+// revision. Settle-ups already made are untouched - balances simply move by
+// the difference.
+export const repriceExpenseFx = async (req, res) => {
+  try {
+    const found = await loadOwnExpense(req, res);
+    if (!found) return;
+    const { uid, expense, group } = found;
+    const fullGroup = await Group.findById(expense.groupId).lean();
+    const groupCurrency = groupCurrencyOf(fullGroup);
+    if ((expense.payers || []).length)
+      return res.status(400).json({ message: "This expense has several payers, so its conversion can't be changed here." });
+
+    const current = expense.fx?.originalAmountMinor
+      ? expense.fx.toObject?.() || expense.fx
+      : expense.currency && expense.originalAmount
+        ? legacyFxDoc({ currency: expense.currency, originalAmount: expense.originalAmount, fxRate: expense.fxRate, amount: expense.amount, groupCurrency, date: expense.date })
+        : null;
+    if (!current || current.originalCurrency === groupCurrency)
+      return res.status(400).json({ message: "This expense wasn't paid in another currency." });
+    if (current.groupCurrency !== groupCurrency)
+      return res.status(409).json({ message: "This group's currency changed since the expense was added." });
+
+    const { quoteId, override, confirmStaleRate } = req.body || {};
+    if (!quoteId && !override) return res.status(400).json({ message: "Send the new rate or the amount charged." });
+    const resolved = await resolveExpenseFx({
+      group: fullGroup,
+      userId: uid,
+      input: {
+        quoteId, override, confirmStaleRate,
+        amount: minorToString(current.originalAmountMinor, current.originalCurrency),
+        currency: current.originalCurrency,
+        date: current.expenseLocalDate || current.requestedDate,
+      },
+    });
+    if (resolved.error) return res.status(resolved.error.status).json(resolved.error.body);
+    const next = resolved.fx;
+    next.expenseLocalDate = current.expenseLocalDate || next.expenseLocalDate;
+
+    const newAmount = minorToNumber(resolved.groupMinor, groupCurrency);
+    const splits = reallocateSplits(expense.splits, resolved.groupMinor, groupCurrency);
+    const revision = {
+      at: new Date(),
+      by: uid,
+      kind: "fx_reprice",
+      reason: next.overrideReason,
+      before: {
+        amount: expense.amount, groupAmountMinor: current.groupAmountMinor, rate: current.rate,
+        source: current.source, effectiveDate: current.effectiveDate,
+        splits: expense.splits.map((sp) => ({ userId: String(sp.userId), share: sp.share })),
+      },
+      after: {
+        amount: newAmount, groupAmountMinor: next.groupAmountMinor, rate: next.rate,
+        source: next.source, effectiveDate: next.effectiveDate,
+        splits: splits.map((sp) => ({ userId: String(sp.userId), share: sp.share })),
+      },
+    };
+
+    // Only if nobody changed it in between (two taps, two devices).
+    const result = await Expense.updateOne(
+      { _id: expense._id, updatedAt: expense.updatedAt },
+      {
+        $set: { amount: newAmount, splits, fx: next, fxRate: Number(next.rate), lastEditedBy: uid },
+        $push: { revisions: revision },
+      }
+    );
+    if (!result.modifiedCount)
+      return res.status(409).json({ code: "EXPENSE_CHANGED", message: "This expense just changed. Reload and try again." });
+
+    const memberIds = group.members.map(String);
+    emitExpenseChange(expense.groupId, memberIds);
+    const recipients = memberIds.filter((id) => id !== String(uid));
+    if (recipients.length) {
+      const how = next.source === "actual_debit" ? "the amount charged" : "a new rate";
+      void createNotification(
+        recipients,
+        `${req.user.name || "A member"} updated "${expense.description}" to ${groupCurrency} ${minorToString(next.groupAmountMinor, groupCurrency)} using ${how} in "${group.name}"`,
+        `/groups/${expense.groupId}`,
+        "expense",
+        { groupName: group.name, groupId: String(expense.groupId), amount: newAmount, category: expense.category || "general" }
+      );
+    }
+    res.json(await populateAdded(expense._id));
+  } catch (err) {
+    console.error("❌ repriceExpenseFx:", err.message);
     res.status(500).json({ message: "Couldn't update that expense." });
   }
 };

@@ -144,16 +144,16 @@ export default function Navbar() {
               ? "bg-black/80 backdrop-blur-2xl border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
               : "bg-black/40 backdrop-blur-xl border-white/5"
             : scrolled
-              ? "bg-background/90 backdrop-blur-2xl border-foreground/10 shadow-[0_4px_24px_rgba(8,145,178,0.06)]"
+              ? "bg-background/90 backdrop-blur-2xl border-foreground/10 shadow-[0_4px_24px_color-mix(in_srgb,var(--lp-0891b2,#0891b2)_6%,transparent)]"
               : "bg-background/70 backdrop-blur-xl border-foreground/[0.06]"
         } ${isLoggedIn ? "md:hidden" : ""}`}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between w-full px-4 sm:px-6 py-3 sm:py-3.5">
 
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group shrink-0">
+          <Link href="/" className="tap-area flex items-center gap-2 group shrink-0">
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl overflow-hidden flex items-center justify-center shadow-md border border-white/10 group-hover:scale-105 transition-transform duration-200 bg-zinc-950 shrink-0">
-              <img src="/logo-icon-light.png" className="w-full h-full object-cover" alt="SplitEase Logo" />
+              <img src="/logo-icon-light-144.webp" className="w-full h-full object-cover" alt="SplitEase Logo" />
             </div>
             <span className={`font-extrabold text-base sm:text-xl tracking-tight transition-all duration-300 ${
               !isLoggedIn
@@ -180,7 +180,7 @@ export default function Navbar() {
                         ? "text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 hover:bg-cyan-500/10"
                         : "text-foreground/55 hover:text-foreground hover:bg-foreground/5"
                     }`}
-                    style={active ? { background: "linear-gradient(135deg, #0891B2, #0E7490)" } : {}}
+                    style={active ? { background: "linear-gradient(135deg, var(--lp-0891b2, #0891B2), var(--lp-0e7490, #0E7490))" } : {}}
                   >
                     {highlight && !active && <Sparkles className="w-3 h-3 text-cyan-500 dark:text-cyan-400" />}
                     {!highlight && <Icon className="w-3.5 h-3.5" />}
@@ -231,7 +231,7 @@ export default function Navbar() {
                 onClick={launchOnClick}
                 aria-label="Autopilot"
                 title="Autopilot"
-                className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-white transition-all active:scale-95 sm:h-9 ${pathname === "/autopilot" ? "bg-[#176e61]" : "bg-gradient-to-r from-[#176e61] to-[#0e8f86]"}`}
+                className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold text-white transition-all active:scale-95 sm:h-9 ${pathname === "/autopilot" ? "bg-[var(--lp-176e61,#176e61)]" : "bg-gradient-to-r from-[var(--lp-176e61,#176e61)] to-[var(--lp-0e8f86,#0e8f86)]"}`}
               >
                 <AutopilotMark size={22} />
                 <span>Autopilot</span>
@@ -248,7 +248,7 @@ export default function Navbar() {
                 >
                   <Bell size={16} />
                   {hasUnread && (
-                    <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-500 shadow-[0_0_6px_rgba(34,211,238,0.7)]" />
+                    <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-500 shadow-[0_0_6px_color-mix(in_srgb,var(--lp-22d3ee,#22d3ee)_70%,transparent)]" />
                   )}
                 </button>
 
@@ -357,7 +357,7 @@ export default function Navbar() {
                       />
                     ) : (
                       <div className="w-7 h-7 rounded-xl flex items-center justify-center shadow-sm"
-                        style={{ background: "linear-gradient(135deg, #0891B2, #0E7490)" }}>
+                        style={{ background: "linear-gradient(135deg, var(--lp-0891b2, #0891B2), var(--lp-0e7490, #0E7490))" }}>
                         <User size={13} className="text-white" />
                       </div>
                     )}
@@ -388,7 +388,7 @@ export default function Navbar() {
                           </div>
                         ) : (
                           <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 border border-cyan-500/20 shadow-sm"
-                            style={{ background: "linear-gradient(135deg, #0891B2, #0E7490)" }}>
+                            style={{ background: "linear-gradient(135deg, var(--lp-0891b2, #0891B2), var(--lp-0e7490, #0E7490))" }}>
                             <span className="text-white font-bold text-sm">
                               {(profile?.name || user?.displayName || "U").charAt(0).toUpperCase()}
                             </span>
@@ -430,7 +430,7 @@ export default function Navbar() {
 
       {/* ── Mobile + Tablet Bottom Bar (hidden on md+) ── */}
       {isLoggedIn && pathname !== "/ai" && (
-        <div className="md:hidden fixed bottom-3 inset-x-3 z-50 flex justify-around items-center h-16 rounded-2xl border border-foreground/10 bg-background/70 backdrop-blur-2xl shadow-[0_8px_32px_rgba(8,145,178,0.12)] px-1">
+        <div className="md:hidden fixed bottom-3 inset-x-3 z-50 flex justify-around items-center h-16 rounded-2xl border border-foreground/10 bg-background/70 backdrop-blur-2xl shadow-[0_8px_32px_color-mix(in_srgb,var(--lp-0891b2,#0891b2)_12%,transparent)] px-1">
 
           {/* Left 2 links */}
           {BOTTOM_LINKS.slice(0, 2).map(({ href, icon: Icon, label }) => (
@@ -453,7 +453,7 @@ export default function Navbar() {
             <div className="absolute inset-0 rounded-full bg-cyan-500/20 blur-md animate-pulse pointer-events-none" />
             <Link
               href="/dashboard"
-              className={`flex items-center justify-center w-13 h-13 rounded-full border-4 border-background/95 shadow-[0_4px_16px_rgba(8,145,178,0.45)] transition-all transform active:scale-95 duration-200 z-10 ${
+              className={`flex items-center justify-center w-13 h-13 rounded-full border-4 border-background/95 shadow-[0_4px_16px_color-mix(in_srgb,var(--lp-0891b2,#0891b2)_45%,transparent)] transition-all transform active:scale-95 duration-200 z-10 ${
                 pathname === "/dashboard"
                   ? "bg-gradient-to-tr from-cyan-500 via-cyan-500 to-cyan-600 text-white scale-105"
                   : "bg-card text-cyan-600 dark:text-cyan-400 hover:text-cyan-500"
@@ -479,7 +479,7 @@ export default function Navbar() {
               {pathname === href && <span className="w-1 h-1 rounded-full bg-cyan-500 dark:bg-cyan-400" />}
               {/* Unread dot on Messages */}
               {href === "/chat" && hasUnread && pathname !== "/chat" && (
-                <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-cyan-500 shadow-[0_0_5px_rgba(34,211,238,0.7)]" />
+                <span className="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-cyan-500 shadow-[0_0_5px_color-mix(in_srgb,var(--lp-22d3ee,#22d3ee)_70%,transparent)]" />
               )}
             </Link>
           ))}

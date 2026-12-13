@@ -195,6 +195,34 @@ html {
   }
 }
 
+/* Touch screens: a small text link or icon button with .tap-area gets an
+   invisible tap area at least 44px tall and 8px wider on each side, so a finger
+   can hit it. Nothing moves and nothing looks different; with a mouse the link
+   is exactly as before. In the components layer so that a position utility on
+   the same element (absolute, fixed, sticky) still wins.
+   .tap-area-y is the same but taller only. Use it for pills and chips that sit
+   side by side in a wrapped group, where a wider area would reach over the
+   neighbour. Not inside a sideways scroller: the extra height would make the
+   scroller move up and down. */
+@layer components {
+  @media (pointer: coarse) {
+    .tap-area,
+    .tap-area-y { position: relative; }
+    .tap-area::after,
+    .tap-area-y::after {
+      content: "";
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      top: 50%;
+      height: max(100%, 44px);
+      translate: 0 -50%;
+    }
+    .tap-area-y::after { left: 0; right: 0; }
+  }
+}
+/* end of tap areas */
+
 /* Brand wordmark colour - one flat violet, no gradient.
    Violet is the core of the logo mark, and being off the cyan hue it stays
    distinct from the cyan buttons and active nav pill instead of blending into
@@ -501,3 +529,731 @@ main:has(.h-screen) {
   from { transform: translateX(0) skewX(-12deg); }
   to { transform: translateX(450%) skewX(-12deg); }
 }
+
+
+/* ── Landing page look: white + indigo ──────────────────────────────────────
+   Applied only on "/" (see the inline script in app/layout.jsx and
+   app/page.jsx). The landing is designed dark; on "/" the whole page is
+   flipped to a warm paper white with one filter, photos/videos are flipped
+   back so they keep their real colours, and the brand cyan family is swapped
+   for indigo. Every other route is untouched. */
+html.landing-indigo {
+  /* One tight indigo hue (OKLCH 272-282), as vivid as the page filter can show.
+     Values are pre-invert; the comment on each row is what they land as.
+     Dark saturated indigo (#4338ca) is outside what the filter can show, so the
+     text accent sits at 400 (#5056b6) and headline accents at #474ca3
+     (--lp-accent-deep, in the refined palette block at the end of this file). */
+  --color-cyan-50: #f6f7ff;
+  --color-cyan-100: #e8ebff;
+  --color-cyan-200: #d4d8ff; /* #1f2247 */
+  --color-cyan-300: #babffe; /* #333875 deep */
+  --color-cyan-400: #949bfd; /* #5056b6 text accent */
+  --color-cyan-500: #7b83f9; /* #646bdd bright */
+  --color-cyan-600: #6772e3; /* #747dea */
+  --color-cyan-700: #4d5aac; /* #8f9ae9 */
+  --color-cyan-800: #3a4686; /* #a6b0eb */
+  --color-cyan-900: #2c3567; /* #b9c1ed */
+  --color-cyan-950: #1a2144; /* #d0d6f2 */
+  --color-sky-50: #f7f7ff;
+  --color-sky-100: #eaeaff;
+  --color-sky-200: #d8d7ff;
+  --color-sky-300: #c0bdfe;
+  --color-sky-400: #9d99fd;
+  --color-sky-500: #8681f9;
+  --color-sky-600: #7270e4;
+  --color-sky-700: #5458ac;
+  --color-sky-800: #404585;
+  --color-sky-900: #303466;
+  --color-sky-950: #1d2144;
+  --color-teal-50: #f6f8ff;
+  --color-teal-100: #e7ebff;
+  --color-teal-200: #d1d9ff;
+  --color-teal-300: #b3c0fe;
+  --color-teal-400: #8a9dfd;
+  --color-teal-500: #7087f9;
+  --color-teal-600: #5c75e2;
+  --color-teal-700: #455bad;
+  --color-teal-800: #354786;
+  --color-teal-900: #273667;
+  --color-teal-950: #172244;
+  --lp-0891b2: #6772e3;
+  --lp-176e61: #455bad;
+  --lp-0e8f86: #5c75e2;
+  --lp-22d3ee: #949bfd;
+  --lp-0e7490: #4d5aac;
+  --lp-0ea5e9: #8681f9;
+  --lp-67e8f9: #babffe;
+  --primary: #949bfd; /* lands as #5056b6 */
+  --ring: #949bfd;
+  --secondary-foreground: #4d5aac;
+}
+html.landing-light {
+  filter: invert(1) hue-rotate(180deg);
+  background: #fff;
+}
+/* Flip media back. Not <picture>: a filter there becomes the containing
+   block of an absolutely positioned <img> inside it and moves the image. */
+:where(html.landing-light) :is(img, video, iframe) {
+  --tw-invert: invert(100%);
+  --tw-hue-rotate: hue-rotate(180deg);
+  filter: invert(1) hue-rotate(180deg);
+}
+/* Warm paper tint: screened in before the flip, lands as #faf8f1 */
+.landing-paper { display: none; }
+html.landing-light .landing-paper {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  pointer-events: none;
+  background: #090700;
+  mix-blend-mode: screen;
+}
+
+/* Image-level helpers for the landing look:
+   .landing-flip       app-UI art / diagrams that should turn light with the page
+   .landing-keep-dark  a block that should stay a dark "screen" on the paper page */
+:where(html.landing-light) img.landing-flip {
+  --tw-invert: initial;
+  --tw-hue-rotate: initial;
+  filter: none;
+}
+html.landing-light .landing-keep-dark {
+  filter: invert(1) hue-rotate(180deg);
+}
+:where(html.landing-light) .landing-keep-dark :is(img, video, picture) {
+  --tw-invert: initial;
+  --tw-hue-rotate: initial;
+  filter: none;
+}
+/* end of landing helpers */
+
+/* How-it-works cards on the white landing. The card is .landing-keep-dark, so
+   these are real (not inverted) colours. Blog page keeps the dark fallbacks.
+   Real colours in a keep-dark block still pass through both filters, so the
+   same limit applies: use #5259bc (lands #5056b6), #494fa8 (lands #474ca3) and
+   #6369da (lands #6166d4) rather than #4f46e5 / #4338ca, which land dusty. */
+html.landing-light .how-card {
+  --hw-card-bg: linear-gradient(180deg, #ffffff 0%, #fbfbff 100%);
+  --hw-card-border: rgba(82, 89, 188, 0.12);
+  --hw-card-shadow: 0 1px 2px rgba(16, 18, 40, 0.04), 0 28px 56px -28px rgba(49, 46, 129, 0.32);
+  --hw-stage-bg: linear-gradient(180deg, #f6f6ff 0%, #eef0fe 100%);
+  --hw-stage-border: rgba(82, 89, 188, 0.10);
+  --hw-stage-glow: radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.9), transparent 65%);
+  --hw-dot: rgba(82, 89, 188, 0.45);
+  --hw-rule: rgba(17, 17, 40, 0.10);
+  --hw-index: #5259bc;
+  --hw-cross: rgba(82, 89, 188, 0.55);
+  --hw-tag-fg: #494fa8;
+  --hw-tag-bg: rgba(255, 255, 255, 0.9);
+  --hw-tag-border: rgba(82, 89, 188, 0.22);
+  --hw-title: #0f1024;
+  --hw-desc: #5b5d72;
+  --hw-cta-fg: #ffffff;
+  --hw-cta-bg: #2b2870;
+  --hw-cta-border: #2b2870;
+  --hw-accent: #6369da;
+  --hw-accent-fg: #ffffff;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+html.landing-light .how-card:hover {
+  --hw-card-border: rgba(82, 89, 188, 0.28);
+  --hw-card-shadow: 0 1px 2px rgba(16, 18, 40, 0.04), 0 36px 70px -30px rgba(49, 46, 129, 0.45);
+}
+html.landing-light .how-card .how-diagram {
+  filter: invert(1) hue-rotate(180deg) saturate(1.15);
+  mix-blend-mode: multiply;
+}
+html.landing-light .how-card .how-cta {
+  box-shadow: 0 8px 20px -10px rgba(43, 40, 112, 0.55);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+html.landing-light .how-card .how-cta:hover {
+  --hw-cta-bg: #1e1b54;
+  --hw-cta-border: #1e1b54;
+  --hw-accent: #818cf8;
+  box-shadow: 0 12px 28px -10px rgba(82, 89, 188, 0.6);
+}
+/* end of how-it-works landing rules */
+
+/* Feature screens: dark app screen in a white card frame, like the showcase cards */
+html.landing-light .feature-stage {
+  border-color: transparent;
+  box-shadow: 0 0 0 10px #ffffff, 0 0 0 11px rgba(82, 89, 188, 0.14), 0 34px 70px -22px rgba(49, 46, 129, 0.4);
+}
+/* end of card frame rules */
+/* Plain text cards on the white landing (pre-invert values): clean surface,
+   indigo hairline, soft indigo shadow */
+html.landing-light .lp-card {
+  background: #000;
+  border-color: var(--lp-hair);
+  backdrop-filter: none;
+  box-shadow: var(--lp-card-shadow);
+}
+html.landing-light .lp-card:hover { border-color: var(--lp-hair-strong); }
+/* end of lp-card rules */
+
+/* Showcase on the white landing: light indigo backdrop, original white card
+   (kept as-is), indigo "+" marks and arrows. Section values are pre-invert. */
+html.landing-indigo { --lp-plus: #5259bc; }
+html.landing-light .showcase-sec {
+  background: radial-gradient(60% 55% at 50% 50%, #0e0f22 0%, #06060d 55%, #000 100%);
+}
+html.landing-light .showcase-card {
+  box-shadow: 0 0 0 1px rgba(82, 89, 188, 0.12), 0 30px 70px -24px rgba(49, 46, 129, 0.4);
+}
+html.landing-light .showcase-arrow {
+  background: #6369da;
+  color: #ffffff;
+  box-shadow: 0 10px 24px -8px rgba(49, 46, 129, 0.55);
+}
+/* end of showcase landing rules */
+
+
+
+/* Install banner on the white landing (real colours, the banner is keep-dark) */
+html.landing-light .install-prompt {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(82, 89, 188, 0.16);
+  box-shadow: 0 1px 2px rgba(16, 18, 40, 0.05), 0 20px 44px -18px rgba(49, 46, 129, 0.38);
+}
+html.landing-light .install-prompt p { color: #4b4d63; }
+html.landing-light .install-prompt p.font-bold,
+html.landing-light .install-prompt p .font-semibold { color: #0f1024; }
+html.landing-light .install-prompt svg { color: #5259bc; }
+html.landing-light .install-prompt .install-prompt-btn {
+  background: #2b2870;
+  color: #ffffff;
+  box-shadow: 0 6px 16px -8px rgba(43, 40, 112, 0.6);
+}
+html.landing-light .install-prompt .install-prompt-btn:hover { background: #1e1b54; }
+html.landing-light .install-prompt .install-prompt-x { color: #6b6d82; }
+html.landing-light .install-prompt .install-prompt-x svg { color: currentColor; }
+html.landing-light .install-prompt .install-prompt-x:hover { color: #0f1024; background: rgba(82, 89, 188, 0.08); }
+/* end of install banner rules */
+
+/* Cyan artwork photos: flip back like any image, then turn cyan to indigo */
+:where(html.landing-light) img.landing-indigo-art {
+  filter: invert(1) hue-rotate(232deg) saturate(0.9);
+}
+/* Inside a keep-dark block the image is not flipped, so only the hue shift is left */
+html.landing-light .landing-keep-dark img.landing-indigo-art {
+  filter: hue-rotate(52deg) saturate(0.9);
+}
+/* end of indigo art rule */
+
+/* Blog cards on the white look (pre-invert values; inline styles need !important) */
+html.landing-light .blog-card {
+  background: #000 !important;
+  border-color: var(--lp-hair) !important;
+  box-shadow: var(--lp-card-shadow) !important;
+}
+html.landing-light .blog-card:hover { border-color: var(--lp-hair-strong) !important; }
+/* Blueprint details of the blog cards. They are drawn in white at 8-55%
+   (inline styles, hence !important), which lands as warm grey; here they carry
+   the indigo tint. Category labels and the Read arrow use the one accent
+   instead of a colour per post. Pre-invert values. */
+html.landing-light .blog-dot { background-color: rgba(148, 155, 253, 0.55) !important; }
+html.landing-light .blog-cross svg { color: rgba(148, 155, 253, 0.8) !important; }
+html.landing-light .blog-rule { background-color: var(--lp-line) !important; }
+html.landing-light .blog-ring { border-color: var(--lp-line-strong) !important; }
+html.landing-light .blog-ring svg { color: #949bfd !important; }
+html.landing-light .blog-meta { color: #81829a !important; }
+html.landing-light .blog-stage { background: #000 !important; border-color: var(--lp-line) !important; }
+html.landing-light .blog-cat { color: var(--lp-accent) !important; }
+html.landing-light .blog-foot { border-top-color: var(--lp-line-soft) !important; }
+html.landing-light .blog-read { background-color: #06081d !important; border-color: var(--lp-hair-strong) !important; }
+html.landing-light .blog-read-dot { background-color: #8288f9 !important; }
+/* end of blog card rules */
+
+/* Auth pages (login / register / reset) on the white look.
+   Values are pre-invert unless the element is flipped back with a filter. */
+html.landing-light .auth-page-wrapper input:not([type="checkbox"]):not([type="radio"]) {
+  background-color: #000;
+  border-color: var(--lp-hair);
+  box-shadow: none;
+}
+html.landing-light .auth-page-wrapper input:not([type="checkbox"]):not([type="radio"]):hover {
+  border-color: var(--lp-hair-strong);
+}
+html.landing-light .auth-page-wrapper input:not([type="checkbox"]):not([type="radio"]):focus {
+  border-color: rgba(148, 155, 253, 0.9);
+  box-shadow: 0 0 0 4px rgba(148, 155, 253, 0.18);
+}
+/* Browser autofill paints its own light-blue fill, which the flip turns navy */
+html.landing-light .auth-page-wrapper input:-webkit-autofill,
+html.landing-light .auth-page-wrapper input:-webkit-autofill:hover {
+  -webkit-box-shadow: 0 0 0 1000px #000 inset !important;
+  -webkit-text-fill-color: #e7e7ff !important;
+  caret-color: #e7e7ff;
+  transition: background-color 9999s ease-out 0s;
+}
+html.landing-light .auth-page-wrapper input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #000 inset, 0 0 0 4px rgba(148, 155, 253, 0.18) !important;
+}
+/* Google button: same clean field look */
+html.landing-light .auth-page-wrapper button:has(> img[alt="Google"]) {
+  background-color: #000;
+  border-color: var(--lp-hair);
+}
+html.landing-light .auth-page-wrapper button:has(> img[alt="Google"]):hover { border-color: var(--lp-hair-strong); }
+/* Main action: real indigo (flipped back so the colours are exact) */
+html.landing-light .auth-page-wrapper button[type="submit"] {
+  filter: invert(1) hue-rotate(180deg);
+  background: linear-gradient(#2b2870, #2b2870) no-repeat left / 0% 100%,
+    linear-gradient(180deg, #7277e2, #6166d4 55%, #565bc8);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -12px rgba(86, 91, 200, 0.95);
+  transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.25s ease, box-shadow 0.3s ease;
+}
+html.landing-light .auth-page-wrapper button[type="submit"]:hover:not(:disabled) {
+  background-size: 100% 100%, auto;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 34px -14px rgba(43, 40, 112, 0.75);
+}
+html.landing-light .auth-page-wrapper button[type="submit"] svg { color: #ffffff; }
+/* Links (Sign in / Sign up / Forgot password) in indigo */
+html.landing-light .auth-page-wrapper a.font-bold,
+html.landing-light .auth-page-wrapper a.font-semibold { color: #949bfd; }
+/* Scrollbar line between the panels was cyan */
+html.landing-light .auth-page-wrapper .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(171, 183, 255, 0.22); }
+/* end of auth page rules */
+
+/* Re-resolve the theme tokens on an element that sets its own theme class
+   (e.g. <div class="dark theme-scope">). @theme tokens are resolved at :root,
+   so without this a nested .dark only switches the dark: variants. */
+.theme-scope {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  color: var(--foreground);
+}
+/* end of theme-scope */
+
+/* Main action buttons on the marketing pages: clear indigo (#6166d4) that fills
+   left to right with deep indigo (#2b2870) on hover, lifts a little, and nudges
+   its arrow. Real colours: on the inverted pages the button is flipped back. */
+.landing-indigo-button {
+  background: linear-gradient(#2b2870, #2b2870) no-repeat left / 0% 100%,
+    linear-gradient(180deg, #7277e2, #6166d4 55%, #565bc8) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -12px rgba(86, 91, 200, 0.95);
+  transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.25s ease, box-shadow 0.3s ease !important;
+}
+.landing-indigo-button:hover:not(:disabled) {
+  background-size: 100% 100%, auto !important;
+  color: #fff !important;
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 34px -14px rgba(43, 40, 112, 0.75);
+}
+.landing-indigo-button:active:not(:disabled) { transform: translateY(0); }
+.landing-indigo-button svg { color: #fff; transition: transform 0.3s ease; }
+.landing-indigo-button:hover:not(:disabled) svg { transform: translateX(3px); }
+html.landing-light .landing-indigo-button { filter: invert(1) hue-rotate(180deg); }
+html.landing-light .landing-keep-dark .landing-indigo-button { filter: none; }
+
+/* Same button for the actions that are not marked with the class: the navbar
+   "Get started" and the white pill CTAs (they would land black). These are NOT
+   flipped back, so the values are pre-invert: #8288f9 lands as #6166d4 and
+   #cecbff lands as #2b2870; black text lands white. */
+html.landing-light :is(nav a[href="/register"], :is(a, button)[class*="bg-white"][class*="text-black"][class*="rounded-full"]:not(.landing-indigo-button):not(.landing-play-button)) {
+  background: linear-gradient(#cecbff, #cecbff) no-repeat left / 0% 100%, #8288f9;
+  border-color: transparent;
+  color: #000;
+  box-shadow: 0 10px 24px -12px #8288f9;
+  transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.25s ease;
+}
+html.landing-light :is(nav a[href="/register"], :is(a, button)[class*="bg-white"][class*="text-black"][class*="rounded-full"]:not(.landing-indigo-button):not(.landing-play-button)):hover {
+  background-size: 100% 100%, auto;
+  transform: translateY(-2px);
+}
+html.landing-light .landing-keep-dark :is(a, button)[class*="bg-white"][class*="text-black"][class*="rounded-full"]:not(.landing-indigo-button):not(.landing-play-button) {
+  background: linear-gradient(#2b2870, #2b2870) no-repeat left / 0% 100%, #6166d4;
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(86, 91, 200, 0.95);
+}
+
+/* Dark cards on the white look (pre-invert values): clean paper surface,
+   indigo hairline, soft indigo shadow, instead of a grey fill. Covers every
+   near-black card fill the marketing pages use, so a new card gets it too. */
+html.landing-light :is([class*="bg-[#0e0e0e]"], [class*="bg-[#0A0A0C]"], [class*="bg-[#0B0B0F]"], [class*="bg-[#0A0A0E]"], [class*="bg-[#0A0A0A]"], [class*="bg-[#0B0B0B]"], [class*="bg-[#121212]"]):not(.landing-keep-dark, .landing-keep-dark *) {
+  background-color: #000;
+}
+html.landing-light :is([class*="bg-[#0e0e0e]"], [class*="bg-[#0A0A0C]"], [class*="bg-[#0B0B0F]"], [class*="bg-[#0A0A0E]"], [class*="bg-[#0A0A0A]"])[class*="rounded-"][class*="border"]:not(.landing-keep-dark, .landing-keep-dark *, input, textarea, select) {
+  border-color: var(--lp-hair);
+  box-shadow: var(--lp-card-shadow);
+}
+html.landing-light :is([class*="bg-[#0e0e0e]"], [class*="bg-[#0A0A0C]"], [class*="bg-[#0B0B0F]"], [class*="bg-[#0A0A0E]"], [class*="bg-[#0A0A0A]"])[class*="rounded-"][class*="border"][class*="hover:"]:not(.landing-keep-dark, .landing-keep-dark *, input, textarea, select):hover {
+  border-color: var(--lp-hair-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-indigo-button, .landing-indigo-button svg,
+  html.landing-light nav a[href="/register"] { transition: none !important; }
+}
+/* end of marketing button rules */
+
+/* Keep Google Play badges clean white across inverted marketing surfaces. */
+.landing-play-button,
+.landing-play-button:hover {
+  background: #fff;
+  color: #202033;
+  border-color: #e5e5ed;
+  box-shadow: 0 2px 8px rgba(32, 32, 51, 0.04);
+}
+html.landing-light .landing-play-button {
+  filter: invert(1) hue-rotate(180deg);
+}
+html.landing-light .landing-keep-dark .landing-play-button {
+  filter: none;
+}
+
+/* Help center + Help page on the white look: same paper, ink and one indigo as
+   the rest of the site (no green/amber/rose chips, no grey hero box).
+   Values are pre-invert (#cecbff lands as deep indigo #2e2b5f, #a0a6ff as #474ca3) except
+   inside .help-cta, which is keep-dark and so uses real colours. */
+html.landing-light .help-page .help-hero {
+  background-color: #000;
+  background-image: radial-gradient(rgba(171, 183, 255, 0.2) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  border-color: rgba(171, 183, 255, 0.24);
+  box-shadow: 0 30px 60px -36px rgba(171, 183, 255, 0.42);
+}
+html.landing-light .help-page .help-glow {
+  background: radial-gradient(75% 95% at 50% 50%, #000 40%, transparent 100%) !important;
+}
+html.landing-light .help-page .help-title {
+  font-family: var(--font-serif-premium);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+html.landing-light .help-page .help-title span {
+  background: none;
+  -webkit-text-fill-color: var(--lp-accent-deep);
+  color: var(--lp-accent-deep);
+  font-style: italic;
+}
+/* These two pages carry the app's dark theme tokens (neutral greys). On the
+   white look they get the marketing neutrals instead: ink text, indigo-tinted
+   grey, lavender count pills and indigo hairlines (pre-invert values). */
+html.landing-light .help-page {
+  --background: #030303;       /* page #f7f5ee */
+  --foreground: #e7e7ff;       /* ink #14142b */
+  --muted: #0a0d25;            /* count pills, lands #e8e9fb */
+  --muted-foreground: #9d9eb8; /* lands #5b5b72 */
+  --border: #171b3b;           /* dividers, lands #d9dbf5 */
+}
+html.landing-light .help-page .hover\:bg-muted\/60:hover { background-color: rgba(46, 58, 255, 0.086); } /* mist */
+html.landing-light .help-page .help-open .hover\:bg-muted\/60:hover { background-color: transparent; } /* the open row keeps its tint */
+html.landing-light .help-page .help-chip {
+  background-color: #10132e; /* lands #e2e3f8 */
+  color: #cecbff;
+  --tw-ring-color: rgba(171, 183, 255, 0.3);
+}
+html.landing-light .help-page a.help-chip:hover { background-color: #171b3b; }
+html.landing-light .help-page .help-open { background-color: #090c24; } /* lands #e9eafb */
+html.landing-light .help-page .help-bar { background-color: #a0a6ff; }
+html.landing-light .help-page input {
+  background-color: #000;
+  border-color: rgba(171, 183, 255, 0.28);
+  box-shadow: 0 12px 26px -18px rgba(171, 183, 255, 0.5);
+}
+html.landing-light .help-page input:focus {
+  border-color: rgba(171, 183, 255, 0.85);
+  box-shadow: 0 0 0 4px rgba(171, 183, 255, 0.16);
+}
+html.landing-light .help-page .help-cta {
+  background: radial-gradient(60% 120% at 100% 0%, #4a47a8 0%, transparent 60%), #2b2870;
+  box-shadow: 0 28px 60px -30px rgba(43, 40, 112, 0.75);
+}
+html.landing-light .help-page .help-cta-btn {
+  color: #2b2870;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.5);
+}
+/* end of help page rules */
+
+/* Product Hunt banner (real colours: the bar is keep-dark). Compact bar in the
+   site's button indigo; the white button fills with deep indigo on hover. */
+.ph-banner {
+  background: linear-gradient(100deg, #565bc8 0%, #6166d4 45%, #7277e2 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 22px 44px -20px rgba(43, 40, 112, 0.75);
+}
+.ph-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(40% 160% at 85% -20%, rgba(255, 255, 255, 0.22), transparent 70%);
+}
+.ph-banner > * { position: relative; }
+.ph-banner > button { position: absolute; }
+.ph-banner-btn {
+  background: linear-gradient(#2b2870, #2b2870) no-repeat left / 0% 100%, #fff;
+  color: #2b2870;
+  box-shadow: 0 8px 18px -10px rgba(43, 40, 112, 0.9);
+  transition: background-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s ease, transform 0.25s ease;
+}
+.ph-banner-btn:hover { background-size: 100% 100%, auto; color: #fff; transform: translateY(-1px); }
+@keyframes ph-banner-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.ph-banner-in { animation: ph-banner-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s both; }
+@media (prefers-reduced-motion: reduce) { .ph-banner-in { animation: none; } .ph-banner-btn { transition: none; } }
+/* Phones: the bar is full width there, so lift the install prompt clear of it */
+@media (max-width: 639px) { html.ph-banner-on :has(> .install-prompt) { translate: 0 -68px; } }
+/* end of Product Hunt banner rules */
+
+/* "Who it's for" cards (FeatureMindMap): each card is sticky inside its own
+   slot, so the next card pushes it up with a 24px gap instead of sliding over
+   it. On short screens the card is made more compact so it fits under the
+   navbar without its bottom being cut off. */
+@media (min-width: 1024px) {
+  .who-card { position: sticky; top: 112px; margin-bottom: 24px; }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .who-card { top: 84px; }
+  .who-card [data-card-body] { min-height: 0; padding: 1.5rem 2rem; }
+  .who-card [data-card-body] > div:last-child { padding: 1.25rem; }
+}
+/* end of who-card rules */
+
+/* ── Refined white + indigo (2026-12-12) ─────────────────────────────────────
+   One paper (#faf8f1), one ink (#14142b), one indigo. What this block does, on
+   every page that carries the white look:
+   - text that was pure black is ink, and the greys are indigo-tinted with
+     enough contrast to read;
+   - cards are a clean paper surface with an indigo hairline and a soft indigo
+     shadow, never a grey fill (rule further up: "Dark cards on the white look");
+   - one accent hue (token block at the top of the landing rules).
+   Values are pre-invert unless a rule says "real". */
+html.landing-light {
+  --color-white: #e7e7ff; /* lands as ink #14142b */
+  --lp-hair: rgba(148, 155, 253, 0.28);
+  --lp-hair-strong: rgba(148, 155, 253, 0.58);
+  --lp-card-shadow: 0 1px 0 rgba(148, 155, 253, 0.07), 0 24px 50px -30px rgba(171, 183, 255, 0.42);
+  --lp-line-soft: rgba(148, 155, 253, 0.15);  /* quiet dividers */
+  --lp-line: rgba(148, 155, 253, 0.23);       /* default border */
+  --lp-line-strong: rgba(148, 155, 253, 0.38);
+  --lp-accent: #949bfd;      /* lands as #5056b6: links, eyebrows, small accents */
+  --lp-accent-deep: #a0a6ff; /* lands as #474ca3: headline accent words */
+  /* slate greys used for secondary text: same indigo-tinted scale */
+  --color-slate-300: #cccce5;
+  --color-slate-400: #9d9eb8;
+  --color-slate-500: #81829a;
+}
+/* keep-dark blocks hold real colours: give them real white back */
+html.landing-light .landing-keep-dark { --color-white: #fff; }
+/* Autopilot feature page accent (inline styles read these; see ACCENT in
+   components/features/AutopilotFeatureClient.jsx): bluer washes, indigo icons */
+html.landing-light { --ap-wash: 89, 105, 255; --ap-ink: 148, 155, 253; }
+html.landing-light .landing-keep-dark { --ap-wash: 171, 183, 255; --ap-ink: 171, 183, 255; }
+
+/* Text scale. In the utilities layer and at utility specificity, so hover and
+   focus variants of the same element still win. Lands as #5b5b72, #686880,
+   #77778c, #8f8fa3 (was black at 25-65%, as low as 2:1 on the paper). */
+@layer utilities {
+  :where(html.landing-light) :is(.text-white\/55, .text-white\/60, .text-white\/65, .text-\[\#A1A1AA\]):where(:not(.landing-keep-dark *)) { color: #9d9eb8; }
+  :where(html.landing-light) :is(.text-white\/45, .text-white\/50, .text-\[\#718096\]):where(:not(.landing-keep-dark *)) { color: #9091ac; }
+  :where(html.landing-light) :is(.text-white\/35, .text-white\/40):where(:not(.landing-keep-dark *)) { color: #81829a; }
+  :where(html.landing-light) :is(.text-white\/25, .text-white\/30):where(:not(.landing-keep-dark *)) { color: #686981; }
+  :where(html.landing-light) :is(.text-\[\#A0AEC0\], .text-\[\#F5F5F5\]\/80):where(:not(.landing-keep-dark *)) { color: #b3b4d1; }
+}
+
+/* Hairlines and washes. The dark design draws its borders and faint fills as
+   white at 2-20%, which lands as a warm grey. Here they become indigo at a
+   matching strength, so every divider, chip and panel carries the accent hue.
+   Same layer and specificity trick as the text scale above.
+   Wash colours: a wash of the accent itself (#8288f9) still lands grey on the
+   warm paper, because the paper tint eats a weak blue. The fills below are a
+   much bluer colour at a low alpha, picked so that over the paper they land
+   exactly on the tint ladder: #f5f3f8, #f2f1fb (mist), #eeeefc, #e9eafb, #e2e3f8. */
+@layer utilities {
+  :where(html.landing-light) :is(.border-white\/\[0\.04\], .border-white\/\[0\.05\], .border-white\/5, .border-white\/\[0\.06\], .border-white\/\[0\.07\]):where(:not(.landing-keep-dark *)) { border-color: var(--lp-line-soft); }
+  :where(html.landing-light) :is(.border-white\/8, .border-white\/\[0\.08\], .border-white\/\[0\.09\], .border-white\/10, .border-white\/\[0\.1\]):where(:not(.landing-keep-dark *)) { border-color: var(--lp-line); }
+  :where(html.landing-light) :is(.border-white\/15, .border-white\/\[0\.16\], .border-white\/20, .border-white\/\[0\.2\], .border-white\/25, .border-white\/30):where(:not(.landing-keep-dark *)) { border-color: var(--lp-line-strong); }
+  :where(html.landing-light) :is(.hover\:border-white\/\[0\.14\], .hover\:border-white\/\[0\.16\], .hover\:border-white\/\[0\.18\], .hover\:border-white\/\[0\.2\], .hover\:border-white\/20, .hover\:border-white\/25, .hover\:border-white\/30):where(:not(.landing-keep-dark *)):hover { border-color: var(--lp-hair-strong); }
+
+  :where(html.landing-light) :is(.bg-white\/\[0\.02\], .bg-white\/\[0\.025\], .bg-white\/\[0\.03\], .bg-white\/\[0\.035\]):where(:not(.landing-keep-dark *)) { background-color: rgba(46, 58, 255, 0.06); }
+  :where(html.landing-light) :is(.bg-white\/\[0\.04\], .bg-white\/\[0\.045\], .bg-white\/5, .bg-white\/\[0\.05\], .bg-white\/\[0\.06\], .bg-white\/\[0\.07\]):where(:not(.landing-keep-dark *)) { background-color: rgba(46, 58, 255, 0.086); }
+  :where(html.landing-light) :is(.bg-white\/\[0\.08\], .bg-white\/\[0\.09\], .bg-white\/10):where(:not(.landing-keep-dark *)) { background-color: rgba(64, 85, 255, 0.141); }
+  :where(html.landing-light) :is(.bg-white\/15, .bg-white\/20):where(:not(.landing-keep-dark *)) { background-color: rgba(89, 105, 255, 0.18); }
+  :where(html.landing-light) :is(.hover\:bg-white\/\[0\.02\], .hover\:bg-white\/\[0\.035\], .hover\:bg-white\/\[0\.04\], .hover\:bg-white\/\[0\.05\], .hover\:bg-white\/5, .hover\:bg-white\/\[0\.06\], .hover\:bg-white\/\[0\.07\], .hover\:bg-white\/\[0\.08\]):where(:not(.landing-keep-dark *)):hover { background-color: rgba(53, 70, 255, 0.114); }
+  :where(html.landing-light) :is(.hover\:bg-white\/10, .hover\:bg-white\/15, .hover\:bg-white\/20):where(:not(.landing-keep-dark *)):hover { background-color: rgba(89, 105, 255, 0.18); }
+
+  /* Accent washes (icon chips, active pills, soft glows): cyan/indigo tokens at
+     5-20% land grey for the same reason, so they sit on the same ladder, one
+     step stronger than the neutral washes: #f2f1fb, #e9eafb, #e2e3f8, #d9daf3. */
+  :where(html.landing-light) :is(.bg-cyan-500\/5, .bg-cyan-500\/\[0\.05\], .bg-cyan-400\/\[0\.025\]):where(:not(.landing-keep-dark *)) { background-color: rgba(46, 58, 255, 0.086); }
+  :where(html.landing-light) :is(.bg-cyan-400\/\[0\.07\], .bg-cyan-300\/\[0\.07\], .bg-cyan-500\/8, .bg-cyan-400\/\[0\.08\]):where(:not(.landing-keep-dark *)) { background-color: rgba(64, 85, 255, 0.141); }
+  :where(html.landing-light) :is(.bg-cyan-500\/10, .bg-cyan-400\/10, .bg-cyan-300\/10, .bg-indigo-500\/10, .bg-indigo-400\/10, .bg-sky-500\/10, .bg-cyan-500\/12, .bg-cyan-500\/15, .bg-cyan-400\/15):where(:not(.landing-keep-dark *)) { background-color: rgba(89, 105, 255, 0.18); }
+  :where(html.landing-light) :is(.bg-cyan-500\/20, .bg-cyan-400\/20):where(:not(.landing-keep-dark *)) { background-color: rgba(104, 120, 255, 0.23); }
+  :where(html.landing-light) :is(.hover\:bg-cyan-400\/\[0\.05\], .hover\:bg-cyan-500\/5):where(:not(.landing-keep-dark *)):hover { background-color: rgba(46, 58, 255, 0.086); }
+  :where(html.landing-light) .hover\:bg-cyan-500\/10:where(:not(.landing-keep-dark *)):hover { background-color: rgba(89, 105, 255, 0.18); }
+  :where(html.landing-light) :is(.hover\:bg-cyan-500\/15, .hover\:bg-cyan-500\/20, .hover\:bg-cyan-500\/30):where(:not(.landing-keep-dark *)):hover { background-color: rgba(104, 120, 255, 0.23); }
+  :where(html.landing-light) :is(.group:hover .group-hover\:bg-cyan-400\/15, .group:hover .group-hover\:bg-cyan-400\/20):where(:not(.landing-keep-dark *)) { background-color: rgba(104, 120, 255, 0.23); }
+
+  /* cool slate greys of the footer and a few captions: same indigo-tinted scale */
+  :where(html.landing-light) :is(.text-\[\#8793a8\], .sm\:text-\[\#718096\]):where(:not(.landing-keep-dark *)) { color: #9091ac; }
+  :where(html.landing-light) :is(.text-\[\#4A5568\]):where(:not(.landing-keep-dark *)) { color: #81829a; }
+}
+
+/* Second surface: lavender mist (#f2f1fb). Panels that hold cards, inner panels
+   and icon tiles use it, so there is depth without a grey fill. Gradient stops
+   that were near-black (some with a teal cast) end on paper or mist as well. */
+@layer utilities {
+  :where(html.landing-light) :is(.bg-\[\#07070A\], .bg-\[\#0b0f14\]):where(:not(.landing-keep-dark *)) { background-color: #000; }
+  :where(html.landing-light) :is(.bg-\[\#08080B\], .bg-\[\#111116\], .bg-\[\#0d1418\], .bg-\[\#111114\]\/95):where(:not(.landing-keep-dark *)) { background-color: #040516; }
+  :where(html.landing-light) :is(.from-\[\#0A0A0E\], .from-\[\#0B0B0F\]):where(:not(.landing-keep-dark *)) { --tw-gradient-from: #000; }
+  :where(html.landing-light) :is(.from-white\/\[0\.04\], .from-\[\#0F172A\]\/80):where(:not(.landing-keep-dark *)) { --tw-gradient-from: #040516; }
+  :where(html.landing-light) .via-\[\#0A0A0E\]\/85:where(:not(.landing-keep-dark *)) { --tw-gradient-via: rgba(0, 0, 0, 0.85); }
+  :where(html.landing-light) .via-\[\#06141a\]:where(:not(.landing-keep-dark *)) { --tw-gradient-via: #040516; }
+  :where(html.landing-light) :is(.to-\[\#0A0A0E\], .to-\[\#0B0B0F\]):where(:not(.landing-keep-dark *)) { --tw-gradient-to: #000; }
+  :where(html.landing-light) :is(.to-\[\#0d1418\], .to-\[\#06100f\]):where(:not(.landing-keep-dark *)) { --tw-gradient-to: #0a0d25; }
+  /* weak accent / white stops of small gradient fills (footer badge, top tier card): tint ladder */
+  :where(html.landing-light) .from-cyan-400\/\[0\.07\]:where(:not(.landing-keep-dark *)) { --tw-gradient-from: rgba(64, 85, 255, 0.141); }
+  :where(html.landing-light) .from-cyan-500\/\[0\.12\]:where(:not(.landing-keep-dark *)) { --tw-gradient-from: rgba(89, 105, 255, 0.18); }
+  :where(html.landing-light) .to-white\/\[0\.02\]:where(:not(.landing-keep-dark *)) { --tw-gradient-to: rgba(46, 58, 255, 0.06); }
+}
+
+/* Hero stones (blog, what we offer, platforms, about, careers, MCP, mobile app):
+   one ink-and-indigo tone instead of brown rock. The tint runs first, then the
+   usual flip back that every image gets. */
+:where(html.landing-light) img[src^="/stone-"] {
+  filter: grayscale(1) sepia(0.7) hue-rotate(198deg) saturate(1.4) brightness(1.12) invert(1) hue-rotate(180deg);
+}
+/* Phones: the stones slide in under the hero copy. Dark rock under dark ink
+   text cannot be read (on the dark look the text is white), so on small
+   screens the stones fade to a pale mist silhouette. */
+@media (max-width: 767px) {
+  :where(html.landing-light) img[src^="/stone-"] { opacity: 0.26; }
+}
+/* Band behind the hero title: paper cooling into a lavender mist (was grey-brown) */
+html.landing-light .page-hero-band { background: linear-gradient(180deg, #000 0%, #0a0d26 67%) !important; }
+
+/* Headline accent words. The page filter cannot show a dark saturated indigo
+   such as #4338ca (it lands as a dusty violet #4b408f, and flipping the element
+   back does not help: both filters clamp). #474ca3 is the deepest indigo of the
+   same hue as the rest of the accents that the page can show at full strength. */
+html.landing-light .lp-accent-word:not(.landing-keep-dark *) {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--lp-accent-deep);
+}
+html.landing-light .landing-keep-dark .lp-accent-word { color: #494fa8; }
+/* Small helpers for pages that carry their own (theme-aware) colours */
+html.landing-light .lp-eyebrow:not(.landing-keep-dark *) { color: var(--lp-accent); }
+html.landing-light .lp-tone-chip:not(.landing-keep-dark *) {
+  background-color: #101225; /* lands as a lavender tint */
+  color: #cecbff;            /* lands as deep indigo */
+  --tw-ring-color: rgba(171, 183, 255, 0.3);
+}
+/* Feature panel: the lavender mist surface as a class (QR card on /mobile-app) */
+html.landing-light .lp-panel:not(.landing-keep-dark *) {
+  background: linear-gradient(180deg, #06081d 0%, #040516 100%); /* lands #eeeefc to #f2f1fb */
+  border-color: var(--lp-hair);
+}
+/* Form fields (contact, careers): paper field, indigo hairline and focus ring,
+   the same recipe as the auth pages, instead of a grey wash */
+html.landing-light .lp-field:not(.landing-keep-dark *) {
+  background-color: #000;
+  border-color: var(--lp-hair);
+}
+html.landing-light .lp-field:not(.landing-keep-dark *):hover { border-color: var(--lp-hair-strong); }
+html.landing-light .lp-field:not(.landing-keep-dark *):focus {
+  background-color: #000;
+  border-color: rgba(148, 155, 253, 0.9);
+  box-shadow: 0 0 0 4px rgba(148, 155, 253, 0.18);
+}
+/* Quiet second button (platform cards): mist fill, indigo hairline, deep indigo label */
+html.landing-light .lp-ghost:not(.landing-keep-dark *) {
+  background-color: #06081d; /* lands #eeeefc */
+  border-color: var(--lp-hair-strong);
+  color: #cecbff;            /* lands as deep indigo */
+}
+html.landing-light .lp-ghost:not(.landing-keep-dark *):hover { background-color: #10132e; }
+/* The same quiet button for use on a lavender band: paper fill so it stands out */
+html.landing-light .lp-ghost-paper:not(.landing-keep-dark *) {
+  background-color: #000; /* paper */
+  border-color: var(--lp-hair-strong);
+  color: #cecbff;
+  box-shadow: var(--lp-card-shadow);
+}
+html.landing-light .lp-ghost-paper:not(.landing-keep-dark *):hover { background-color: #06081d; }
+/* Solution pages: the hero band was a warm grey ramp with a hard lower edge.
+   Here it is a lavender wash that rises behind the headline and returns to
+   paper, like the other page heroes. */
+html.landing-light .sol-hero-band {
+  background: linear-gradient(180deg, #000 0%, #0a0d26 54%, #000 97%) !important;
+}
+
+/* MCP page. The connect panel and the selected assistant tab are keep-dark, so
+   each assistant keeps its own dark brand look (real colours) as one dark card
+   on the paper page; the shadow and the SplitEase "any app" panel are real
+   colours too. The example tiles drop their twelve hues for the one indigo
+   family (pre-invert values; the tile colours are inline styles, hence
+   !important). Owed / owes amounts inside the tiles keep red and green. */
+html.landing-light .mcp-brand { box-shadow: 0 34px 70px -34px rgba(30, 27, 84, 0.55); }
+html.landing-light button.mcp-brand { box-shadow: 0 16px 30px -18px rgba(30, 27, 84, 0.6); }
+/* "Any MCP app" (id "other") is SplitEase's own panel: ink indigo, not teal-black */
+html.landing-light .mcp-brand[data-assistant="other"] {
+  background: linear-gradient(160deg, #1e1b54 0%, #14142b 100%) !important;
+}
+html.landing-light .mcp-tile {
+  background: linear-gradient(160deg, #10132e 0%, #06081d 55%, #000 100%) !important; /* lands #e2e3f8, #eeeefc, paper */
+}
+html.landing-light .mcp-tile-glow { background: rgba(148, 155, 253, 0.3) !important; }
+html.landing-light .mcp-tile-chip {
+  background: rgba(104, 120, 255, 0.23) !important;
+  color: #949bfd !important;
+}
+html.landing-light .mcp-tile-reply {
+  border-color: rgba(148, 155, 253, 0.45) !important;
+  background: rgba(89, 105, 255, 0.2) !important;
+  color: #a0a6ff !important;
+}
+
+/* Product renders (.lp-plate around the <img>): the laptop on /what-we-offer
+   and the phone on /mobile-app, both dark studio shots. On the dark page the
+   picture melts into the page: an edge mask fades it out into the black around
+   it. On the white look that same fade ends in white and washes the picture
+   out, so there the mask is off and the whole picture sits in a matted plate,
+   the frame the walkthrough video has on the landing page (.lp-plate-lg takes
+   that frame's larger size from 640px up). Inside a keep-dark block the
+   surroundings are dark, so the mask stays. Pre-invert values: #000 lands as
+   paper, #e7e7ff as ink. */
+.lp-plate > img {
+  -webkit-mask-image: radial-gradient(ellipse 78% 80% at center, black 50%, rgba(0, 0, 0, 0.35) 80%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 80% at center, black 50%, rgba(0, 0, 0, 0.35) 80%, transparent 100%);
+}
+html.landing-light .lp-plate:not(.landing-keep-dark *) {
+  padding: 8px;
+  border-radius: 22px;
+  background: #000;
+  box-shadow: 0 0 0 1px var(--lp-hair), 0 2px 6px rgba(231, 231, 255, 0.04), 0 40px 80px -44px rgba(231, 231, 255, 0.5);
+}
+html.landing-light .lp-plate:not(.landing-keep-dark *) > img {
+  -webkit-mask-image: none;
+  mask-image: none;
+  border-radius: 15px;
+  background-color: #05060a; /* real colour (an image is flipped back); shows until the picture has loaded */
+}
+@media (min-width: 640px) {
+  html.landing-light .lp-plate-lg:not(.landing-keep-dark *) { padding: 12px; border-radius: 30px; }
+  html.landing-light .lp-plate-lg:not(.landing-keep-dark *) > img { border-radius: 20px; }
+}
+/* end of product render plates */
+/* end of refined white + indigo palette (2026-12-13, rev 9) */

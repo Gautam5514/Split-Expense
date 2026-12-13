@@ -4,6 +4,7 @@ import {
   getExpenses,
   updateExpense,
   deleteExpense,
+  repriceExpenseFx,
   requestSettlement,
   confirmSettlementRequest,
   rejectSettlementRequest,
@@ -29,6 +30,7 @@ router.post("/settle/:requestId/cancel", authMiddleware, cancelSettlementRequest
 router.get("/:groupId", authMiddleware, getExpenses);
 
 // The payer can relabel (description / category / notes) or remove their own bill.
+router.patch("/:expenseId/fx", authMiddleware, repriceExpenseFx);
 router.patch("/:expenseId", authMiddleware, updateExpense);
 router.delete("/:expenseId", authMiddleware, deleteExpense);
 

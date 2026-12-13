@@ -275,7 +275,9 @@ describe("applyExpenseLock (settings after the first expense)", () => {
   };
 
   test("only the two switches are editable", () => {
-    expect(EDITABLE_AFTER_EXPENSES).toEqual(["settings.receiptRequired", "settings.joinApproval"]);
+    expect(EDITABLE_AFTER_EXPENSES).toEqual([
+      "settings.receiptRequired", "settings.joinApproval", "settings.defaultExpenseCurrency", "settings.tripTimezone",
+    ]);
     const r = applyExpenseLock({ "settings.receiptRequired": true, "settings.joinApproval": false }, group);
     expect(r.locked).toEqual([]);
     expect(r.update).toEqual({ "settings.receiptRequired": true, "settings.joinApproval": false });

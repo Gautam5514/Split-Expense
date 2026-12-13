@@ -26,6 +26,46 @@ const itemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const FX_SOURCES = ["same_currency", "frankfurter", "manual_rate", "actual_debit", "legacy_client"];
+
+// The frozen conversion of a foreign-currency expense. Minor amounts and the
+// rate are exact decimal strings; `amount` and `splits` above are what the
+// ledger reads, and they are built from these, never the other way round.
+const fxSchema = new mongoose.Schema(
+  {
+    originalCurrency: { type: String, required: true },
+    originalMinorUnit: { type: Number, required: true },
+    originalAmountMinor: { type: String, required: true },
+    groupCurrency: { type: String, required: true },
+    groupMinorUnit: { type: Number, required: true },
+    groupAmountMinor: { type: String, required: true },
+    rate: { type: String, required: true }, // 1 original = rate group
+    source: { type: String, enum: FX_SOURCES, required: true },
+    provider: { type: String, default: null },
+    expenseLocalDate: { type: String, default: null }, // YYYY-MM-DD, trip time zone
+    requestedDate: { type: String, default: null },
+    effectiveDate: { type: String, default: null }, // provider's observation date
+    quotedAt: { type: Date, default: null },
+    quoteId: { type: mongoose.Schema.Types.ObjectId, default: null },
+    overrideReason: { type: String, default: null, maxlength: 200 },
+  },
+  { _id: false }
+);
+
+// One entry per change that moved money on this expense (e.g. the card
+// statement came in and the group agreed to use the amount charged).
+const revisionSchema = new mongoose.Schema(
+  {
+    at: { type: Date, default: Date.now },
+    by: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    kind: { type: String, enum: ["fx_reprice"], required: true },
+    reason: { type: String, default: null, maxlength: 200 },
+    before: { type: mongoose.Schema.Types.Mixed, required: true },
+    after: { type: mongoose.Schema.Types.Mixed, required: true },
+  },
+  { _id: false }
+);
+
 const expenseSchema = new mongoose.Schema(
   {
     groupId: { type: mongoose.Schema.Types.ObjectId, ref: "Group", required: true, index: true },
@@ -44,6 +84,9 @@ const expenseSchema = new mongoose.Schema(
     currency: { type: String, default: null },
     originalAmount: { type: Number, default: null },
     fxRate: { type: Number, default: null },
+    fx: { type: fxSchema, default: null },
+    revisions: { type: [revisionSchema], default: undefined },
+    lastEditedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     notes: { type: String, default: "", trim: true, maxlength: 500 },
     recurringId: { type: mongoose.Schema.Types.ObjectId, ref: "RecurringExpense", default: null },
     // Optional category/type (e.g., food, travel, stay…)
@@ -79,4 +122,5 @@ expenseSchema.index(
   { unique: true, partialFilterExpression: { clientId: { $type: "string" } } }
 );
 
+export { FX_SOURCES };
 export default mongoose.model("Expense", expenseSchema);

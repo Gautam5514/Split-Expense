@@ -2,18 +2,18 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "@/lib/toast";
-import { Eye, EyeOff, Lock, Loader2, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, Lock, Loader2, ArrowRight, ShieldCheck, Zap } from "lucide-react";
 import { api } from "@/lib/api";
 
 import BrandLogo from "@/components/BrandLogo";
 const visualCards = [
   {
-    initial: "🛡️",
+    Icon: ShieldCheck,
     title: "Secure Account",
     desc: "Use at least 8 characters, capital letters, and numbers.",
   },
   {
-    initial: "⚡",
+    Icon: Zap,
     title: "Instant Sync",
     desc: "Passwords sync automatically between MongoDB and Firebase.",
   },
@@ -87,21 +87,21 @@ function ResetPasswordForm() {
 
   return (
     /* h-[100dvh] + overflow-hidden = zero scroll */
-    <div className="auth-page-wrapper h-[100dvh] overflow-hidden flex" style={{ background: "#08080f" }}>
+    <div className="auth-page-wrapper h-[100dvh] overflow-hidden flex bg-[#08080f]">
       {/* ── Left visual panel ── */}
-      <div className="hidden lg:flex lg:w-[52%] h-full relative overflow-hidden flex-col justify-center px-12 py-8">
+      <div className="landing-keep-dark hidden lg:flex lg:w-[52%] h-full relative overflow-hidden flex-col justify-center px-12 py-8">
         {/* bg */}
-        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg,#0c1445 0%,#1a0533 55%,#0f0c29 100%)" }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(135deg,#14142b 0%,#1e1b54 55%,#16163a 100%)" }} />
         {/* grid */}
-        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "linear-gradient(rgba(8,145,178,1) 1px,transparent 1px),linear-gradient(90deg,rgba(8,145,178,1) 1px,transparent 1px)", backgroundSize: "56px 56px" }} />
+        <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "linear-gradient(rgba(148,155,253,1) 1px,transparent 1px),linear-gradient(90deg,rgba(148,155,253,1) 1px,transparent 1px)", backgroundSize: "56px 56px" }} />
         {/* orbs */}
-        <div className="absolute w-[440px] h-[440px] rounded-full pointer-events-none" style={{ bottom: "-10%", left: "-5%", background: "radial-gradient(circle,rgba(8,145,178,0.15) 0%,transparent 70%)" }} />
-        <div className="absolute w-[320px] h-[320px] rounded-full pointer-events-none" style={{ top: "5%", right: "-5%", background: "radial-gradient(circle,rgba(8,145,178,0.12) 0%,transparent 70%)" }} />
+        <div className="absolute w-[440px] h-[440px] rounded-full pointer-events-none" style={{ bottom: "-10%", left: "-5%", background: "radial-gradient(circle,rgba(97,102,212,0.3) 0%,transparent 70%)" }} />
+        <div className="absolute w-[320px] h-[320px] rounded-full pointer-events-none" style={{ top: "5%", right: "-5%", background: "radial-gradient(circle,rgba(97,102,212,0.22) 0%,transparent 70%)" }} />
 
         <div className="relative z-10 max-w-[400px]">
           {/* logo */}
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center border border-white/10" style={{ boxShadow: "0 8px 24px rgba(8,145,178,0.4)" }}>
+            <div className="w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center border border-white/10" style={{ boxShadow: "0 8px 24px rgba(118,122,199,0.4)" }}>
               <BrandLogo className="w-full h-full object-cover" alt="SplitEase Logo" />
             </div>
             <span className="text-2xl font-black text-white tracking-tight">SplitEase</span>
@@ -110,24 +110,24 @@ function ResetPasswordForm() {
           {/* headline */}
           <h1 className="text-[2.2rem] font-extrabold text-white leading-[1.15] mb-3">
             Secure your account,<br />
-            <span style={{ background: "linear-gradient(90deg,#a78bfa,#c084fc,#e879f9)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+            <span style={{ background: "linear-gradient(90deg,#c7cbff,#949bfd)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
               restore control.
             </span>
           </h1>
-          <p className="text-slate-400 text-sm leading-relaxed mb-7">
+          <p className="text-[#b4b6d6] text-sm leading-relaxed mb-7">
             Change your password to recover account access and secure your shared expenses.
           </p>
 
           {/* steps */}
           <div className="space-y-4">
             {visualCards.map((card, i) => (
-              <div key={i} className="flex items-center gap-4 rounded-2xl px-4 py-3 border border-white/[0.07]" style={{ background: "rgba(255,255,255,0.03)" }}>
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center text-lg bg-zinc-900 border border-white/[0.08]">
-                  {card.initial}
+              <div key={i} className="flex items-center gap-4 rounded-2xl px-4 py-3 border border-[#949bfd]/20" style={{ background: "rgba(148,155,253,0.07)" }}>
+                <div className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center bg-[#949bfd]/15 border border-[#949bfd]/25 text-[#c7cbff]">
+                  <card.Icon className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-white text-sm font-semibold">{card.title}</p>
-                  <p className="text-slate-500 text-xs leading-relaxed">{card.desc}</p>
+                  <p className="text-[#9a9cc4] text-xs leading-relaxed">{card.desc}</p>
                 </div>
               </div>
             ))}
@@ -136,8 +136,11 @@ function ResetPasswordForm() {
       </div>
 
       {/* ── Right form panel ── */}
-      <div className="flex-1 h-[100dvh] flex flex-col justify-center items-center px-6 lg:px-10 overflow-hidden relative" style={{ background: "#0d0d18" }}>
-        <div className="w-full max-w-[380px] py-4">
+      {/* overflow-y-auto + my-auto on the child (as on the login page): the form is centred
+          when it fits, and can be scrolled when the screen is shorter than the form
+          (a phone held sideways). With justify-center + overflow-hidden it was cut off. */}
+      <div className="flex-1 h-[100dvh] flex flex-col items-center px-6 lg:px-10 overflow-y-auto relative bg-[#0d0d18] [html.landing-light_&]:bg-black">
+        <div className="w-full max-w-[380px] py-4 my-auto">
           {/* mobile logo */}
           <div className="flex items-center gap-2.5 mb-5 lg:hidden justify-center">
             <div className="w-9 h-9 rounded-xl overflow-hidden flex items-center justify-center border border-white/10">
@@ -159,19 +162,21 @@ function ResetPasswordForm() {
               <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">New Password</label>
               <div className="relative flex items-center rounded-xl border transition-all duration-200"
                 style={{
-                  background: focused === "password" ? "rgba(8,145,178,0.06)" : "rgba(255,255,255,0.04)",
-                  borderColor: errors.password ? "#f87171" : (focused === "password" ? "rgba(8,145,178,0.6)" : "rgba(255,255,255,0.08)"),
-                  boxShadow: errors.password ? "0 0 0 3px rgba(248,113,113,0.1)" : (focused === "password" ? "0 0 0 3px rgba(8,145,178,0.1)" : "none"),
+                  background: focused === "password" ? "rgba(148,155,253,0.06)" : "rgba(148,155,253,0.03)",
+                  borderColor: errors.password ? "#f87171" : (focused === "password" ? "rgba(148,155,253,0.9)" : "rgba(148,155,253,0.3)"),
+                  boxShadow: errors.password ? "0 0 0 3px rgba(248,113,113,0.1)" : (focused === "password" ? "0 0 0 4px rgba(148,155,253,0.18)" : "none"),
                 }}>
                 <Lock className="absolute left-4 w-4 h-4 text-slate-600" />
                 <input
                   type={showPassword ? "text" : "password"} placeholder="Min. 8 characters"
+                  name="new-password" autoComplete="new-password"
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setErrors((prev) => ({ ...prev, password: "" })); }}
                   onFocus={() => setFocused("password")} onBlur={() => setFocused("")}
-                  className="w-full bg-transparent text-white placeholder-slate-700 pl-11 pr-12 py-3 rounded-xl outline-none text-sm"
+                  className="w-full bg-transparent text-white placeholder-slate-700 pl-11 pr-12 py-3 rounded-xl outline-none text-sm pointer-coarse:text-base"
                 />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 text-slate-600 hover:text-slate-400 transition-colors">
+                {/* 44px tap area around the 16px icon; the icon stays where it was */}
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-0.5 flex h-11 w-11 items-center justify-center text-slate-600 hover:text-slate-400 transition-colors">
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
@@ -197,10 +202,7 @@ function ResetPasswordForm() {
             {/* submit */}
             <button
               type="submit" disabled={isLoading || !token}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 cursor-pointer"
-              style={{ background: "linear-gradient(135deg,#0E7490,#0891B2)", boxShadow: "0 4px 20px rgba(8,145,178,0.35)" }}
-              onMouseEnter={(e) => { e.currentTarget.style.boxShadow = "0 6px 28px rgba(8,145,178,0.5)"; e.currentTarget.style.transform = "translateY(-1px)"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "0 4px 20px rgba(8,145,178,0.35)"; e.currentTarget.style.transform = "translateY(0)"; }}
+              className="landing-indigo-button w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               {isLoading ? <><Loader2 className="animate-spin w-4 h-4" /> Resetting…</> : <>Reset Password <ArrowRight className="w-4 h-4" /></>}
             </button>
@@ -208,7 +210,7 @@ function ResetPasswordForm() {
 
           <p className="mt-6 text-center text-sm text-slate-500">
             Remembered your password?{" "}
-            <a href="/login" className="text-sky-400 hover:text-sky-300 font-semibold transition-colors">
+            <a href="/login" className="tap-area text-sky-400 hover:text-sky-300 font-semibold transition-colors">
               Sign in →
             </a>
           </p>

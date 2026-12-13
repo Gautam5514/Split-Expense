@@ -22,7 +22,12 @@ import {
 import Footer from "@/components/Footer";
 import { PlayStoreButton } from "@/components/PlayStoreLink";
 
-const ACCENT = "34,211,238"; // brand cyan - Autopilot's colour across the page
+// Autopilot's colour across the page, as CSS variables with the dark-look value
+// as the fallback. The white + indigo look sets --ap-wash / --ap-ink in
+// app/globals.css: a faint wash of the accent itself lands grey on the paper
+// there, so washes use a bluer colour and icons the text indigo.
+const ACCENT = "var(--ap-wash, 171,183,255)"; // washes and glows: rgba(${ACCENT}, alpha)
+const ACCENT_INK = "var(--ap-ink, 171,183,255)"; // solid icon colour: rgb(${ACCENT_INK})
 
 /* ── live demo ─────────────────────────────────────────────────────────── */
 
@@ -95,7 +100,7 @@ function DemoChat() {
         <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3.5">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl" style={{ background: `rgba(${ACCENT},0.16)` }}>
-              <AutopilotMark size={15} style={{ color: `rgb(${ACCENT})` }} />
+              <AutopilotMark size={15} style={{ color: `rgb(${ACCENT_INK})` }} />
             </span>
             <div>
               <p className="text-sm font-bold leading-none">Autopilot</p>
@@ -208,7 +213,7 @@ function DemoChat() {
                         <span className="text-[11px] text-white/35">Edit · Reject</span>
                         <span
                           className={`rounded-full px-4 py-1.5 text-xs font-bold text-black transition-all duration-300 ${
-                            phase === "approving" ? "scale-95 bg-cyan-300" : "bg-white shadow-[0_0_0_4px_rgba(34,211,238,0.25)]"
+                            phase === "approving" ? "scale-95 bg-cyan-300" : "bg-white shadow-[0_0_0_4px_rgba(171,183,255,0.25)]"
                           }`}
                         >
                           {phase === "approving" ? "Approved" : "Approve"}
@@ -411,8 +416,8 @@ const FEATURE_PAGES = [
 ];
 
 const TONES = {
-  brand: { dot: "bg-cyan-400", text: "text-cyan-300", ring: "border-cyan-400/25", glow: "34,211,238" },
-  soon: { dot: "bg-cyan-400", text: "text-cyan-300", ring: "border-cyan-400/25", glow: "34,211,238" },
+  brand: { dot: "bg-cyan-400", text: "text-cyan-300", ring: "border-cyan-400/25", glow: ACCENT },
+  soon: { dot: "bg-cyan-400", text: "text-cyan-300", ring: "border-cyan-400/25", glow: ACCENT },
   white: { dot: "bg-white/50", text: "text-white/60", ring: "border-white/15", glow: "255,255,255" },
 };
 
@@ -509,7 +514,7 @@ export default function AutopilotFeatureClient() {
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 href="/register"
-                className="clickable inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-black transition-transform duration-200 hover:scale-[1.03]"
+                className="landing-indigo-button clickable inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-black transition-transform duration-200 hover:scale-[1.03]"
               >
                 Try Autopilot free
                 <ArrowRight size={16} />
@@ -574,6 +579,7 @@ export default function AutopilotFeatureClient() {
           {CAPABILITIES.map((c, i) => {
             const Icon = c.icon;
             const rgb = c.danger ? "248,113,113" : ACCENT;
+            const ink = c.danger ? "248,113,113" : ACCENT_INK;
             return (
               <motion.div
                 key={c.title}
@@ -587,7 +593,7 @@ export default function AutopilotFeatureClient() {
                 />
                 <div className="relative flex items-center justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: `rgba(${rgb},0.14)` }}>
-                    <Icon size={18} style={{ color: `rgb(${rgb})` }} />
+                    <Icon size={18} style={{ color: `rgb(${ink})` }} />
                   </span>
                   <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-cyan-300">
                     Live
@@ -657,7 +663,7 @@ export default function AutopilotFeatureClient() {
         <div className="relative overflow-hidden rounded-[2rem] border border-white/[0.08] bg-[#08080B] p-6 sm:p-10">
           <div
             className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full blur-3xl"
-            style={{ background: "rgba(34,211,238,0.10)" }}
+            style={{ background: `rgba(${ACCENT},0.1)` }}
           />
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <SectionTitle
@@ -764,7 +770,8 @@ export default function AutopilotFeatureClient() {
         <div className="mt-8 divide-y divide-white/[0.07] rounded-2xl border border-white/[0.08] bg-[#0B0B0F]">
           {FAQ.map((f) => (
             <details key={f.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="clickable flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-white/85">
+              {/* negative margin + the same padding: the whole row opens the answer, not only the line of text */}
+              <summary className="clickable -mx-5 -my-4 flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-semibold text-white/85">
                 {f.q}
                 <ChevronDown size={16} className="shrink-0 text-white/35 transition-transform duration-300 group-open:rotate-180" />
               </summary>
@@ -789,7 +796,7 @@ export default function AutopilotFeatureClient() {
           <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/register"
-              className="clickable inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-black transition-transform duration-200 hover:scale-[1.03]"
+              className="landing-indigo-button clickable inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-black transition-transform duration-200 hover:scale-[1.03]"
             >
               Get started for free <ArrowRight size={16} />
             </Link>
@@ -804,7 +811,7 @@ export default function AutopilotFeatureClient() {
               <Link
                 key={page.href}
                 href={page.href}
-                className="clickable inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-xs font-semibold text-white/60 transition-all duration-200 hover:border-cyan-300/30 hover:text-white"
+                className="clickable tap-area-y inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.02] px-4 py-2 text-xs font-semibold text-white/60 transition-all duration-200 hover:border-cyan-300/30 hover:text-white"
               >
                 {page.label}
                 <ArrowUpRight size={12} />

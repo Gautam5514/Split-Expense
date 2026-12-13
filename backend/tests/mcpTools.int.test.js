@@ -20,7 +20,12 @@ jest.unstable_mockModule("../controllers/notificationController.js", () => ({ cr
 
 // Live exchange rates come from the network; the tests decide what "today's rate" is.
 const fakeGetRate = jest.fn(async () => ({ rate: 84, source: "test", fetchedAt: new Date() }));
-jest.unstable_mockModule("../utils/fxRates.js", () => ({ getRate: fakeGetRate }));
+// The provider answers with today's reference rate; fakeGetRate sets its value.
+const fakeRef = jest.fn(async (from, to, date) => {
+  const { rate } = await fakeGetRate(from, to);
+  return { rate: String(rate), effectiveDate: date, provider: "frankfurter", fetchedAt: new Date() };
+});
+jest.unstable_mockModule("../utils/fxRates.js", () => ({ getRate: fakeGetRate, getReferenceRate: fakeRef, fxStats: {} }));
 
 const mongoose = (await import("mongoose")).default;
 const User = (await import("../models/userModel.js")).default;
@@ -157,6 +162,7 @@ d("MCP tools against real controllers + MongoDB", () => {
     expect(fx.data.amount).toBe(4175);
     const stored = await Expense.findById(fx.data.id).lean();
     expect(stored).toMatchObject({ currency: "USD", originalAmount: 50, fxRate: 83.5 });
+    expect(stored.fx).toMatchObject({ source: "manual_rate", rate: "83.5", groupAmountMinor: "417500" });
 
     expect(fakeGetRate).not.toHaveBeenCalled(); // the user's own rate wins
   });
@@ -166,7 +172,8 @@ d("MCP tools against real controllers + MongoDB", () => {
     const auto = await me.call("add_expense", { group: "Goa Trip", description: "Museum", currency: "USD", originalAmount: 50 });
     expect(auto.isError).toBe(false);
     expect(auto.data.amount).toBe(4200);
-    expect(auto.data.foreignCurrency).toMatchObject({ currency: "USD", originalAmount: 50, fxRate: 84, rateSource: "live rate" });
+    expect(auto.data.foreignCurrency).toMatchObject({ currency: "USD", originalAmount: 50, fxRate: 84, rateSource: "published reference rate" });
+    expect((await Expense.findById(auto.data.id).lean()).fx).toMatchObject({ source: "frankfurter", rate: "84", originalAmountMinor: "5000", groupAmountMinor: "420000" });
     expect(auto.data.summary).toMatch(/USD 50 at today's rate of 84/);
 
     // "$30 taxi" arrives as amount + currency: read as 30 USD, not 30 INR.
@@ -278,7 +285,7 @@ d("MCP tools against real controllers + MongoDB", () => {
     expect(out.data.rowCount).toBe(2);
     expect(out.data.total).toBe(1200);
     const lines = out.data.csv.split("\n");
-    expect(lines[0]).toBe("Date,Description,Category,Type,Paid by,Amount,Currency,Your share,Notes");
+    expect(lines[0]).toBe("Date,Description,Category,Type,Paid by,Amount,Currency,Your share,Notes,Paid amount,Paid currency,Rate,Rate source,Rate date");
     expect(out.data.csv).toContain('"Dinner, ""the big one""",food,expense,Meera,1000,INR,500,');
     expect(out.data.csv).toContain("'=SUM(A1:A9)");
   });

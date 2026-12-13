@@ -92,6 +92,10 @@ export function buildReportData({ group, members, expenses, completedByName = ""
       splitType: e.splitType || "equal",
       splitAmong: (e.splits || []).map((s) => ({ name: label(sid(s.userId)), share: to2(s.share) })),
       notes: e.notes || "",
+      // Paid in another currency: what was actually paid, shown under the amount.
+      original: e.currency && e.originalAmount
+        ? `${e.currency} ${Number(e.originalAmount).toLocaleString("en-US", { maximumFractionDigits: 3 })}`
+        : null,
     });
   }
 
@@ -644,6 +648,7 @@ export async function renderReportPdf(data, { viewerId = null, refId = "", avata
           T(e.paidBy, cols.payer, y + 8, { size: 8.5, weight: "M", color: K.body, width: 80, lines: 2 });
           T(sp, cols.split, y + 8, { size: 8, color: K.body, width: SPLIT_W, lines: 3 });
           T(money(e.amount), cols.amt, y + 7, { size: 10, weight: "B", color: K.ink, width: 70, align: "right" });
+          if (e.original) T(e.original, cols.amt, y + 20, { size: 7.5, color: K.mute, width: 70, align: "right" });
           y += rh;
           doc.moveTo(M, y).lineTo(W - M, y).lineWidth(0.4).strokeColor(K.line).stroke();
         });

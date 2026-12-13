@@ -1,0 +1,197 @@
+/* Blog cover: the keyword label, the no-photo artwork and the white look.
+
+   Dark look (signed-in readers): the photo keeps its dark wash, grid and edge
+   fades, which blend it into the dark card.
+
+   White look (html.landing-light, signed-out visitors): the page is drawn
+   through an invert filter, so a black overlay lands as a white veil over the
+   photo. Those layers are switched off there and the photo is shown as it is.
+   Colours inside the :global(html.landing-light) rules are written pre-invert;
+   the comment beside each one says what it lands as. */
+
+.cover {
+  --cover-surface: #0a0b0d;
+  --cover-hair: #2e3036;
+  --cover-ink: rgba(255, 255, 255, 0.9);
+  --cover-ink-soft: rgba(255, 255, 255, 0.55);
+  --cover-dot: #abb7ff;
+  --cover-word: rgba(255, 255, 255, 0.92);
+  isolation: isolate; /* keeps the label below the card's full-size link */
+}
+
+/* ── Keyword label, cut into the cover's top-left corner ─────────────────── */
+
+.tab {
+  --r: 12px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  max-width: calc(100% - 2 * var(--r) - 8px);
+  padding: 0 16px 1px 14px;
+  border-bottom-right-radius: var(--r);
+  color: var(--cover-ink);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  /* hairline along the bottom and right edges, rounded at the outer corner */
+  background:
+    linear-gradient(var(--cover-hair), var(--cover-hair)) calc(var(--r) + 1px) 100% / calc(100% - 2 * var(--r) - 1px) 1px no-repeat,
+    linear-gradient(var(--cover-hair), var(--cover-hair)) 100% calc(var(--r) + 1px) / 1px calc(100% - 2 * var(--r) - 1px) no-repeat,
+    radial-gradient(circle at 0 0, transparent calc(var(--r) - 1.25px), var(--cover-hair) calc(var(--r) - 0.75px)) 100% 100% / var(--r) var(--r) no-repeat,
+    var(--cover-surface);
+}
+
+/* The inward curves where the label meets the cover's left and top edges. */
+.tab::before,
+.tab::after {
+  content: "";
+  position: absolute;
+  width: calc(var(--r) + 1px);
+  height: calc(var(--r) + 1px);
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--r) - 0.3px),
+    var(--cover-hair) calc(var(--r) + 0.2px),
+    var(--cover-hair) calc(var(--r) + 0.8px),
+    var(--cover-surface) calc(var(--r) + 1.3px)
+  );
+}
+.tab::before {
+  top: calc(100% - 1px);
+  left: 0;
+}
+.tab::after {
+  top: 0;
+  left: calc(100% - 1px);
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cover-dot);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  line-height: 11px;
+  text-overflow: ellipsis;
+}
+.label + .label {
+  padding-left: 10px;
+  border-left: 1px solid var(--cover-hair);
+  color: var(--cover-ink-soft);
+}
+
+/* Extra keywords that only fit on the wide featured cover. */
+.wideOnly {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .wideOnly {
+    display: block;
+  }
+}
+
+/* Grid cards */
+.tabSmall {
+  --r: 10px;
+  gap: 8px;
+  height: 28px;
+  padding: 0 13px 1px 11px;
+  font-size: 9px;
+}
+.tabSmall .label + .label {
+  padding-left: 8px;
+}
+
+/* ── No photo: the first keyword, set large ──────────────────────────────── */
+
+.word {
+  position: absolute;
+  right: 28px;
+  bottom: 22px;
+  left: 28px;
+  z-index: 2;
+  /* two lines at most; no padding here, or a third line would show through it */
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--cover-word);
+  font-family: var(--font-serif-premium, Georgia, serif);
+  font-size: clamp(34px, 4.4vw, 52px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+  text-wrap: balance;
+  pointer-events: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.wordSmall {
+  right: 18px;
+  bottom: 14px;
+  left: 18px;
+  font-size: 30px;
+}
+/* Article hero: centred, like the title above it. Only on the white look; the
+   dark hero stays the plain glow band it has always been. */
+.wordCentered {
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  text-align: center;
+}
+
+/* ── White look ──────────────────────────────────────────────────────────── */
+
+:global(html.landing-light) .cover {
+  --cover-surface: #000; /* paper #faf8f1 */
+  --cover-hair: #2a2e5e; /* lavender line #c4c6f0 */
+  --cover-ink: #e7e7ff; /* ink #14142b */
+  --cover-ink-soft: #9d9eb8; /* grey #5b5b72 */
+  --cover-dot: #8288f9; /* indigo #6166d4 */
+  --cover-word: #cecbff; /* deep indigo #2d2a5c */
+  background-color: #000;
+}
+
+/* A black overlay turns white under the page filter: no veil, no edge fade. */
+:global(html.landing-light) .wash,
+:global(html.landing-light) .grid,
+:global(html.landing-light) .beam,
+:global(html.landing-light) .fade {
+  display: none;
+}
+
+/* No photo: a quiet sheet of lavender graph paper instead of the dark glow. */
+:global(html.landing-light) .bare {
+  background:
+    linear-gradient(#171b3b 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, #171b3b 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(160deg, #06081d 0%, #0c0f28 100%);
+}
+
+:global(html.landing-light) .wordCentered {
+  display: flex;
+}
+
+/* Article hero: with no fade into the page, the photo becomes a framed plate. */
+:global(html.landing-light) .editorial {
+  margin-bottom: 1.5rem;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px var(--lp-hair, rgba(148, 155, 253, 0.28)),
+    var(--lp-card-shadow, 0 24px 50px -30px rgba(171, 183, 255, 0.42));
+}

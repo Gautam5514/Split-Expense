@@ -80,9 +80,9 @@ function OtpInput({ value, onChange, disabled }) {
           className="w-11 text-center text-xl font-bold text-white rounded-xl outline-none transition-all duration-200 disabled:opacity-50"
           style={{
             height: "52px",
-            background: digits[idx] ? "rgba(8,145,178,0.15)" : "rgba(255,255,255,0.04)",
-            border: digits[idx] ? "1.5px solid rgba(8,145,178,0.7)" : "1.5px solid rgba(255,255,255,0.1)",
-            boxShadow: digits[idx] ? "0 0 0 3px rgba(8,145,178,0.12)" : "none",
+            background: digits[idx] ? "rgba(118,122,199,0.15)" : "rgba(255,255,255,0.04)",
+            border: digits[idx] ? "1.5px solid rgba(118,122,199,0.7)" : "1.5px solid rgba(255,255,255,0.1)",
+            boxShadow: digits[idx] ? "0 0 0 3px rgba(118,122,199,0.12)" : "none",
             caretColor: "transparent",
           }}
         />
@@ -95,30 +95,30 @@ const steps = [
   {
     number: "01",
     gradient: "from-teal-500 to-cyan-600",
-    glow: "rgba(8,145,178,0.35)",
+    glow: "rgba(118,122,199,0.35)",
     title: "Create a group",
     desc: "Add your friends, roommates, or travel buddies to a shared group.",
   },
   {
     number: "02",
     gradient: "from-cyan-500 to-sky-600",
-    glow: "rgba(8,145,178,0.35)",
+    glow: "rgba(118,122,199,0.35)",
     title: "Log expenses",
     desc: "Record who paid and split the bill any way you like.",
   },
   {
     number: "03",
     gradient: "from-sky-500 to-teal-600",
-    glow: "rgba(14,165,233,0.35)",
+    glow: "rgba(147,137,244,0.35)",
     title: "Settle up",
     desc: "See exactly who owes what and mark debts as paid in one tap.",
   },
 ];
 
 const avatars = [
-  { label: "A", color: "#0891B2" },
-  { label: "M", color: "#0E7490" },
-  { label: "J", color: "#0EA5E9" },
+  { label: "A", color: "#767AC7" },
+  { label: "M", color: "#5F61A0" },
+  { label: "J", color: "#9389F4" },
   { label: "R", color: "#ec4899" },
 ];
 
@@ -310,7 +310,7 @@ export default function RegisterPage() {
         
         {/* Logo Header */}
         <div className="flex items-center gap-2.5 mt-2 mb-6 justify-center lg:justify-start">
-          <Link href="/" className="flex items-center gap-2 group">
+          <Link href="/" className="tap-area flex items-center gap-2 group">
             <div className="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center border border-white/10 group-hover:scale-105 transition-transform duration-200 bg-zinc-950 shrink-0">
               <BrandLogo className="w-full h-full object-cover" alt="SplitEase Logo" />
             </div>
@@ -354,10 +354,13 @@ export default function RegisterPage() {
             <div>
               <input
                 type="text"
+                name="name"
+                autoComplete="name"
+                autoCapitalize="words"
                 placeholder="Enter full name"
                 value={name}
                 onChange={(e) => { setName(e.target.value); clearError("name"); }}
-                className="w-full bg-[#121212] text-white placeholder-slate-500 px-4 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm transition-all"
+                className="w-full bg-[#121212] text-white placeholder-slate-500 px-4 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm pointer-coarse:text-base transition-all"
               />
               {errors.name && <p className="text-red-400 text-xs mt-1.5 ml-1">{errors.name}</p>}
             </div>
@@ -366,10 +369,12 @@ export default function RegisterPage() {
             <div>
               <input
                 type="email"
+                name="email"
+                autoComplete="email"
                 placeholder="Enter email address"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); clearError("email"); }}
-                className="w-full bg-[#121212] text-white placeholder-slate-500 px-4 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm transition-all"
+                className="w-full bg-[#121212] text-white placeholder-slate-500 px-4 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm pointer-coarse:text-base transition-all"
               />
               {errors.email && <p className="text-red-400 text-xs mt-1.5 ml-1">{errors.email}</p>}
             </div>
@@ -379,15 +384,19 @@ export default function RegisterPage() {
               <div className="relative flex items-center">
                 <input
                   type={showPassword ? "text" : "password"}
+                  name="new-password"
+                  autoComplete="new-password"
                   placeholder="Create password"
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); clearError("password"); }}
-                  className="w-full bg-[#121212] text-white placeholder-slate-500 pl-4 pr-12 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm transition-all"
+                  className="w-full bg-[#121212] text-white placeholder-slate-500 pl-4 pr-12 py-3.5 rounded-xl border border-white/10 focus:border-white focus:ring-1 focus:ring-white outline-none text-sm pointer-coarse:text-base transition-all"
                 />
+                {/* 44px tap area around the 18px icon; the icon stays where it was */}
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 text-slate-500 hover:text-slate-300 transition-colors"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-[3px] flex h-11 w-11 items-center justify-center text-slate-500 hover:text-slate-300 transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
                 </button>
@@ -409,7 +418,7 @@ export default function RegisterPage() {
                     ))}
                   </div>
                   <p
-                    className="text-[10px] mt-1.5 font-bold transition-colors duration-200"
+                    className="text-xs sm:text-[10px] mt-1.5 font-bold transition-colors duration-200"
                     style={{ color: strengthColor }}
                   >
                     Strength: {strengthLabel}
@@ -431,13 +440,13 @@ export default function RegisterPage() {
           <div className="mt-5 text-center text-xs">
             <p className="text-slate-500">
               Already have an account?{" "}
-              <Link href="/login" className="text-white font-bold hover:underline">Sign in</Link>
+              <Link href="/login" className="tap-area text-white font-bold hover:underline">Sign in</Link>
             </p>
           </div>
 
-          <div className="mt-6 border-t border-white/[0.05] pt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[10px] font-bold text-slate-500">
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+          <div className="mt-6 border-t border-white/[0.05] pt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs sm:gap-x-4 sm:text-[10px] font-bold text-slate-500">
+            <Link href="/privacy" className="tap-area hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/terms" className="tap-area hover:text-white transition-colors">Terms of Service</Link>
           </div>
           </>
           )}
@@ -446,7 +455,7 @@ export default function RegisterPage() {
           {step === "otp" && (
             <>
               <div className="text-center mb-6">
-                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(8,145,178,0.08)", border: "1px solid rgba(8,145,178,0.2)" }}>
+                <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(118,122,199,0.08)", border: "1px solid rgba(118,122,199,0.2)" }}>
                   <ShieldCheck className="w-8 h-8 text-sky-400 animate-pulse" />
                 </div>
                 <h2 className="text-2xl font-extrabold text-white tracking-tight mb-2">Verify your email</h2>
@@ -478,7 +487,7 @@ export default function RegisterPage() {
                     type="button"
                     onClick={handleResendOtp}
                     disabled={resendCooldown > 0}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer outline-none"
+                    className="tap-area inline-flex items-center gap-1.5 text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer outline-none"
                     style={{ color: resendCooldown > 0 ? "#64748B" : "#FFF" }}
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -489,7 +498,7 @@ export default function RegisterPage() {
                 <button
                   type="button"
                   onClick={() => { setStep("form"); setOtp(""); setErrors({}); }}
-                  className="text-xs text-slate-400 hover:text-white transition-colors font-bold cursor-pointer outline-none"
+                  className="tap-area text-xs text-slate-400 hover:text-white transition-colors font-bold cursor-pointer outline-none"
                 >
                   ← Back
                 </button>

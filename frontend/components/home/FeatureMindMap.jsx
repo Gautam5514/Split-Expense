@@ -1,13 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, createRef, useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import headingStyles from "./SectionHeading.module.css";
 import {
   ArrowRight,
@@ -52,7 +47,7 @@ const AUDIENCES = [
     group: "Hostel Block B",
     handle: "Hostel · 4 members",
     avatar: GraduationCap,
-    tint: ["#0891B2", "#164E63", "#0B2A33"],
+    tint: ["#767AC7", "#42426C", "#22233A"],
     bills: [
       [Utensils, "Mess fee"],
       [ShoppingCart, "Daily orders"],
@@ -70,7 +65,7 @@ const AUDIENCES = [
     group: "Flat 402",
     handle: "Roommates · 3 members",
     avatar: Home,
-    tint: ["#0891B2", "#164E63", "#0B2A33"],
+    tint: ["#767AC7", "#42426C", "#22233A"],
     bills: [
       [Home, "Rent"],
       [ShoppingBasket, "Groceries"],
@@ -88,7 +83,7 @@ const AUDIENCES = [
     group: "Goa Trip 2026",
     handle: "Trip · 6 members",
     avatar: Plane,
-    tint: ["#0891B2", "#164E63", "#0B2A33"],
+    tint: ["#767AC7", "#42426C", "#22233A"],
     bills: [
       [BedDouble, "Stays"],
       [CarTaxiFront, "Cabs"],
@@ -106,7 +101,7 @@ const AUDIENCES = [
     group: "Friday Gang",
     handle: "Friends · 4 members",
     avatar: Pizza,
-    tint: ["#0891B2", "#164E63", "#0B2A33"],
+    tint: ["#767AC7", "#42426C", "#22233A"],
     bills: [
       [Wine, "Dinners"],
       [Gift, "Gifts"],
@@ -124,7 +119,7 @@ const AUDIENCES = [
     group: "Team Offsite",
     handle: "Group · 5 members",
     avatar: Globe,
-    tint: ["#0891B2", "#164E63", "#0B2A33"],
+    tint: ["#767AC7", "#42426C", "#22233A"],
     bills: [
       [ArrowLeftRight, "Multi-currency"],
       [ReceiptText, "Receipts"],
@@ -145,17 +140,6 @@ export default function FeatureMindMap() {
   const reduced = useReducedMotion();
   const markers = useRef([]);
   const cardsRef = useRef(null);
-  // One zero-height div after each card's spacer: where the next card starts.
-  const [ends] = useState(() => AUDIENCES.map(() => createRef()));
-  const [wide, setWide] = useState(false); // lg and up: the only place cards pin
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const sync = () => setWide(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
 
   // Every card pins at the same spot, so they must be the same height or a
   // taller one shows from behind the card on top of it. Titles wrap
@@ -245,7 +229,7 @@ export default function FeatureMindMap() {
           </div>
           <Link
             href="/register"
-            className="group inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-black transition-transform duration-200 hover:scale-[1.03]"
+            className="landing-indigo-button group inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-black transition-transform duration-200 hover:scale-[1.03]"
           >
             Start a group
             <ArrowRight
@@ -293,34 +277,25 @@ export default function FeatureMindMap() {
             </ul>
           </nav>
 
-          {/* Cards: each one pins; as the next one comes up from below, the
-              pinned one lets go and travels up off the screen with it, so it
-              leaves upwards instead of being stacked under the new one. The gap
-              after a card is a plain spacer, not a margin on the card, and the
-              last card has one too: that way the last card also pins and holds
-              like the others, and the whole stack lets go together. */}
+          {/* Cards: each card sits in its own slot (card + a spacer). The card
+              pins while the spacer scrolls past, then the end of its slot
+              carries it up, so the next card pushes it away with a fixed gap
+              and never slides over it. Plain sticky, no scroll maths. */}
           <div ref={cardsRef} className="space-y-6 lg:space-y-0">
             {AUDIENCES.map((a, i) => (
-              <Fragment key={a.tab}>
+              <div key={a.tab}>
                 <div
                   ref={(el) => {
                     markers.current[i] = el;
                   }}
                   aria-hidden="true"
                 />
-                <AudienceCard
-                  a={a}
-                  index={i}
-                  reduced={reduced}
-                  endRef={ends[i]}
-                  leaves={wide && !reduced && i < AUDIENCES.length - 1}
-                />
+                <AudienceCard a={a} reduced={reduced} />
                 <div
                   aria-hidden="true"
                   className={`hidden lg:block ${i === AUDIENCES.length - 1 ? "h-[20vh]" : "h-[28vh]"}`}
                 />
-                <div ref={ends[i]} aria-hidden="true" />
-              </Fragment>
+              </div>
             ))}
           </div>
         </div>
@@ -329,30 +304,12 @@ export default function FeatureMindMap() {
   );
 }
 
-function AudienceCard({ a, index, reduced, endRef, leaves }) {
+function AudienceCard({ a, reduced }) {
   const [c1, c2, c3] = a.tint;
   const Avatar = a.avatar;
-  // 0 = the next card's top is at the bottom of the screen, 1 = it has reached the pin line.
-  const boxRef = useRef(null);
-  // 0 = the next card's top is 72% down the screen, 1 = it has reached the pin
-  // line. Starting late gives the pinned card a moment to hold before it goes.
-  const { scrollYProgress } = useScroll({
-    target: endRef,
-    offset: ["start 0.72", `start ${STICK_TOP}px`],
-  });
-  // The card travels up by its own height plus the pin offset, so it is fully
-  // off the top of the screen by the time the next one takes its place.
-  const y = useTransform(
-    scrollYProgress,
-    (p) => -p * ((boxRef.current?.offsetHeight ?? 0) + STICK_TOP),
-  );
   return (
-    <div
-      ref={boxRef}
-      className="lg:sticky"
-      style={{ top: STICK_TOP, zIndex: index + 1 }}
-    >
-      <motion.div style={leaves ? { y } : undefined}>
+    // .who-card (globals.css): sticky from lg up, with a tighter layout on short screens
+    <div className="who-card">
         <motion.article
           initial={reduced ? false : { opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -466,7 +423,6 @@ function AudienceCard({ a, index, reduced, endRef, leaves }) {
             </div>
           </div>
         </motion.article>
-      </motion.div>
     </div>
   );
 }

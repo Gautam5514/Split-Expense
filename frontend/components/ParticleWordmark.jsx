@@ -25,10 +25,15 @@ export default function ParticleWordmark() {
     const render = () => {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.clearRect(0, 0, width, height);
+      // White + indigo look: the canvas is inverted with the page, so these are
+      // pre-invert values (a quiet indigo grey that lights up to the button indigo).
+      const indigo = document.documentElement.classList.contains("landing-indigo");
       for (const particle of particles) {
         const energy = Math.min(1, Math.hypot(particle.x - particle.homeX, particle.y - particle.homeY) / 30);
         // Stay in SplitEase's existing slate-to-cyan palette.
-        context.fillStyle = `rgb(${Math.round(113 - 79 * energy)},${Math.round(130 + 81 * energy)},${Math.round(139 + 99 * energy)})`;
+        context.fillStyle = indigo
+          ? `rgb(${Math.round(99 + 31 * energy)},${Math.round(102 + 34 * energy)},${Math.round(146 + 103 * energy)})`
+          : `rgb(${Math.round(113 - 79 * energy)},${Math.round(130 + 81 * energy)},${Math.round(139 + 99 * energy)})`;
         context.beginPath();
         context.arc(particle.x, particle.y, spacing * (.34 + energy * .045), 0, Math.PI * 2);
         context.fill();
