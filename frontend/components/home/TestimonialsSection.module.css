@@ -14,7 +14,8 @@
 .trackReverse { animation-direction: reverse; animation-duration: 80s; }
 .group { display: flex; gap: 20px; padding-right: 20px; }
 @media (hover: hover) {
-  .rows:hover .track { animation-play-state: paused; }
+  /* Only the row under the pointer stops; the other keeps drifting. */
+  .track:hover { animation-play-state: paused; }
 }
 @keyframes drift {
   from { transform: translateX(0); }

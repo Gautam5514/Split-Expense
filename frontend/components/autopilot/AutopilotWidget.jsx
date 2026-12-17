@@ -56,16 +56,6 @@ export default function AutopilotWidget() {
   return (
     <>
       <AnimatePresence>
-        {!open && (
-          <motion.button ref={launcherRef} initial={reduceMotion ? false : { y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 8, opacity: 0 }} whileHover={reduceMotion ? undefined : { y: -3 }} whileTap={reduceMotion ? undefined : { scale: 0.98 }} onClick={() => setOpen(true)} aria-label="Open Autopilot" aria-expanded={open} aria-controls="autopilot-panel" className={styles.launcher}>
-            <span className={styles.launcherIcon} aria-hidden="true"><AutopilotMark size={23} strokeWidth={1.65} /></span>
-            <span className={styles.launcherLabel} aria-hidden="true"><span className="block text-[13px] font-semibold tracking-tight">Ask Autopilot</span><span className="mt-0.5 block text-[10px] font-normal opacity-70">{openRun ? "Your plan needs a look" : "A little help with expenses"}</span></span>
-            {openRun && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-amber-300" />}
-          </motion.button>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
         {open && (
           <motion.section id="autopilot-panel" role="dialog" aria-label="Autopilot" initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24, scale: 0.97 }} transition={{ type: "spring", damping: 28, stiffness: 320 }} className={`${styles.panel} fixed inset-0 z-[70] flex flex-col overflow-hidden sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(740px,calc(100dvh-2.5rem))] sm:w-[440px] sm:rounded-[28px] sm:border sm:border-border`}>
             <header className={`${styles.header} shrink-0 border-b border-border px-5 pb-3.5 pt-4`}>

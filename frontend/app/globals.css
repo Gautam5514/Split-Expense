@@ -666,8 +666,9 @@ html.landing-light .how-card .how-diagram {
 }
 html.landing-light .how-card .how-cta {
   box-shadow: 0 8px 20px -10px rgba(43, 40, 112, 0.55);
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color var(--btn-fade), border-color var(--btn-fade), box-shadow var(--btn-fade);
 }
+html.landing-light .how-card .how-cta > span { transition: background-color var(--btn-fade), translate var(--btn-fade); }
 html.landing-light .how-card .how-cta:hover {
   --hw-cta-bg: #1e1b54;
   --hw-cta-border: #1e1b54;
@@ -804,7 +805,7 @@ html.landing-light .auth-page-wrapper button[type="submit"] {
     linear-gradient(180deg, #7277e2, #6166d4 55%, #565bc8);
   color: #ffffff;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -12px rgba(86, 91, 200, 0.95);
-  transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.25s ease, box-shadow 0.3s ease;
+  transition: background-size var(--btn-fill), transform var(--btn-fade), box-shadow var(--btn-fill);
 }
 html.landing-light .auth-page-wrapper button[type="submit"]:hover:not(:disabled) {
   background-size: 100% 100%, auto;
@@ -845,6 +846,21 @@ html.landing-light .auth-page-wrapper .custom-scrollbar::-webkit-scrollbar-thumb
 }
 /* end of theme-scope */
 
+/* Hover speed of every button on the marketing pages. --btn-fill: the left to
+   right indigo fill. --btn-fade: plain colour changes, lift and arrows. Both
+   start and end gently; change the pace here, not per button. */
+:root {
+  --btn-fill: 0.8s cubic-bezier(0.45, 0.05, 0.25, 1);
+  --btn-fade: 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Buttons that only use Tailwind's transition classes (0.15s by default). Zero
+   specificity: beats the utilities, yields to any button styled by a class. */
+:where(html.landing-light) :where(button, a):where([class*="transition"], [class*="hover:bg-"]) {
+  transition: color var(--btn-fade), background-color var(--btn-fade), border-color var(--btn-fade),
+    box-shadow var(--btn-fade), opacity var(--btn-fade), filter var(--btn-fade),
+    transform 0.3s ease, translate 0.3s ease, scale 0.3s ease;
+}
+
 /* Main action buttons on the marketing pages: clear indigo (#6166d4) that fills
    left to right with deep indigo (#2b2870) on hover, lifts a little, and nudges
    its arrow. Real colours: on the inverted pages the button is flipped back. */
@@ -853,7 +869,7 @@ html.landing-light .auth-page-wrapper .custom-scrollbar::-webkit-scrollbar-thumb
     linear-gradient(180deg, #7277e2, #6166d4 55%, #565bc8) !important;
   color: #fff !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 10px 24px -12px rgba(86, 91, 200, 0.95);
-  transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.25s ease, box-shadow 0.3s ease !important;
+  transition: background-size var(--btn-fill), transform var(--btn-fade), box-shadow var(--btn-fill) !important;
 }
 .landing-indigo-button:hover:not(:disabled) {
   background-size: 100% 100%, auto !important;
@@ -862,7 +878,7 @@ html.landing-light .auth-page-wrapper .custom-scrollbar::-webkit-scrollbar-thumb
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 34px -14px rgba(43, 40, 112, 0.75);
 }
 .landing-indigo-button:active:not(:disabled) { transform: translateY(0); }
-.landing-indigo-button svg { color: #fff; transition: transform 0.3s ease; }
+.landing-indigo-button svg { color: #fff; transition: transform var(--btn-fade); }
 .landing-indigo-button:hover:not(:disabled) svg { transform: translateX(3px); }
 html.landing-light .landing-indigo-button { filter: invert(1) hue-rotate(180deg); }
 html.landing-light .landing-keep-dark .landing-indigo-button { filter: none; }
@@ -876,7 +892,7 @@ html.landing-light :is(nav a[href="/register"], :is(a, button)[class*="bg-white"
   border-color: transparent;
   color: #000;
   box-shadow: 0 10px 24px -12px #8288f9;
-  transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.25s ease;
+  transition: background-size var(--btn-fill), transform var(--btn-fade);
 }
 html.landing-light :is(nav a[href="/register"], :is(a, button)[class*="bg-white"][class*="text-black"][class*="rounded-full"]:not(.landing-indigo-button):not(.landing-play-button)):hover {
   background-size: 100% 100%, auto;
@@ -1007,7 +1023,7 @@ html.landing-light .help-page .help-cta-btn {
   background: linear-gradient(#2b2870, #2b2870) no-repeat left / 0% 100%, #fff;
   color: #2b2870;
   box-shadow: 0 8px 18px -10px rgba(43, 40, 112, 0.9);
-  transition: background-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.25s ease, transform 0.25s ease;
+  transition: background-size var(--btn-fill), color var(--btn-fill), transform var(--btn-fade);
 }
 .ph-banner-btn:hover { background-size: 100% 100%, auto; color: #fff; transform: translateY(-1px); }
 @keyframes ph-banner-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -1256,4 +1272,4 @@ html.landing-light .lp-plate:not(.landing-keep-dark *) > img {
   html.landing-light .lp-plate-lg:not(.landing-keep-dark *) > img { border-radius: 20px; }
 }
 /* end of product render plates */
-/* end of refined white + indigo palette (2026-12-13, rev 9) */
+/* end of refined white + indigo palette (2026-12-13, rev 11) */

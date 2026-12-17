@@ -666,10 +666,10 @@ export default function UserDashboardPage() {
               <button
                 type="button"
                 onClick={() => { setOpenQuickSplitId(null); setShowQuickSplit(true); }}
-                className="flex shrink-0 items-center gap-1 text-xs font-semibold text-primary transition-colors hover:text-primary/80 sm:text-sm"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow-md active:scale-95 sm:h-10 sm:px-5 sm:text-sm"
               >
                 New split
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
               </button>
             </div>
 

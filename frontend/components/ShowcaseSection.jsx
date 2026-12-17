@@ -168,7 +168,7 @@ export default function ShowcaseSection() {
       >
         <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
           {/* GLOBE — behind everything */}
-          <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center opacity-60">
+          <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
             {desktop && <Globe scrollProgress={scrollYProgress} />}
           </div>
 
