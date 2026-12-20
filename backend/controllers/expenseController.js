@@ -22,11 +22,11 @@ import {
 } from "../utils/offlineExpense.js";
 import { queueGroupStatement } from "../services/statementOutbox.js";
 import {
-  resolveExpenseFx, buildFxSplits, legacyFxDoc, reallocateSplits,
+  resolveExpenseFx, buildFxSplits, legacyFxDoc, reallocateSplits, resplitAmount,
   groupCurrencyOf, tripTimezoneOf, minorToNumber,
 } from "../services/fxService.js";
 import { todayIn } from "../utils/fxDates.js";
-import { minorToString } from "../utils/money.js";
+import { convertMinor, minorToString, toMinor } from "../utils/money.js";
 
 import { EXPENSE_CATEGORIES, SPLIT_TYPES, SUPPORTED_CURRENCIES } from "../utils/groupPresets.js";
 
@@ -332,7 +332,7 @@ const loadOwnExpense = async (req, res) => {
   const { expenseId } = req.params;
   if (!isValidObjectId(expenseId)) { res.status(400).json({ message: "Invalid expense ID." }); return null; }
   const expense = await Expense.findById(expenseId);
-  const group = expense ? await Group.findById(expense.groupId).select("name members isCompleted").lean() : null;
+  const group = expense ? await Group.findById(expense.groupId).select("name members isCompleted settings").lean() : null;
   if (!expense || !group || !ensureMember(group, uid)) { res.status(404).json({ message: "Expense not found." }); return null; }
   if (expense.isSettlement || String(expense.description || "").toLowerCase().startsWith("settlement")) {
     res.status(400).json({ message: "Settle-up payments can't be changed or deleted." });
@@ -349,14 +349,92 @@ const emitExpenseChange = (groupId, memberIds) => {
   void notifyGroupChange(io, groupId, "expense", memberIds);
 };
 
-// PATCH /api/expenses/:expenseId - body { description?, category?, notes? }.
-// Only the labels: the amount and split never change, so balances stay as they are.
+const inCurrency = (amount, currency) => (currency === "INR" ? `₹${amount}` : `${currency} ${amount}`);
+
+// Works out a corrected amount for updateExpense: { set, revision }, or
+// { error: { status, body } }. `amount` is in the group currency; a bill paid
+// in another currency takes `originalAmount` and keeps the rate it was saved with.
+const correctedAmount = ({ uid, expense, group, amount, originalAmount }) => {
+  const bad = (field, message, status = 400, code) => ({ error: { status, body: { field, message, ...(code && { code }) } } });
+  const field = originalAmount !== undefined ? "originalAmount" : "amount";
+  if (amount !== undefined && originalAmount !== undefined) return bad("amount", "Send the new amount once.");
+  if ((expense.payers || []).length)
+    return bad(field, "This expense has several payers, so its amount can't be changed. Delete it and add it again.");
+  if (expense.splitType === "itemized")
+    return bad(field, "This bill is split item by item, so its amount can't be changed. Delete it and add it again.");
+
+  const groupCurrency = groupCurrencyOf(group);
+  const currentFx = expense.fx?.originalAmountMinor
+    ? expense.fx.toObject?.() || expense.fx
+    : expense.currency && expense.originalAmount
+      ? legacyFxDoc({ currency: expense.currency, originalAmount: expense.originalAmount, fxRate: expense.fxRate, amount: expense.amount, groupCurrency, date: expense.date })
+      : null;
+  const foreign = currentFx && currentFx.originalCurrency !== groupCurrency ? currentFx : null;
+
+  let newMinor, fxSet = {}, fxBefore = {}, fxAfter = {};
+  if (foreign) {
+    if (originalAmount === undefined)
+      return bad("amount", `This was paid in ${foreign.originalCurrency}, so enter the amount in ${foreign.originalCurrency}.`);
+    if (foreign.groupCurrency !== groupCurrency)
+      return bad(field, "This group's currency changed since the expense was added.", 409);
+    const origMinor = toMinor(originalAmount, foreign.originalCurrency);
+    if (origMinor === null || origMinor <= 0n) return bad(field, `Enter a valid ${foreign.originalCurrency} amount.`);
+    if (origMinor === BigInt(foreign.originalAmountMinor)) return { unchanged: true };
+    newMinor = convertMinor(origMinor, foreign.rate, foreign.originalCurrency, groupCurrency);
+    if (newMinor <= 0n) return bad(field, "That amount is too small.");
+    fxSet = {
+      fx: { ...foreign, originalAmountMinor: origMinor.toString(), groupAmountMinor: newMinor.toString() },
+      // Flat copies, read by older app/web builds.
+      originalAmount: minorToNumber(origMinor, foreign.originalCurrency),
+    };
+    fxBefore = { originalCurrency: foreign.originalCurrency, originalAmountMinor: foreign.originalAmountMinor };
+    fxAfter = { originalCurrency: foreign.originalCurrency, originalAmountMinor: origMinor.toString() };
+  } else {
+    if (originalAmount !== undefined) return bad(field, "This expense wasn't paid in another currency.");
+    newMinor = toMinor(amount, groupCurrency);
+    if (newMinor === null || newMinor <= 0n) return bad(field, "Enter a valid amount.");
+  }
+
+  const newAmount = minorToNumber(newMinor, groupCurrency);
+  if (newAmount > 9999999) return bad(field, "That amount is too large.");
+  if (!foreign && newAmount === expense.amount) return { unchanged: true };
+
+  // Someone who left did so settled up. Changing their share now would leave
+  // money owed by a person who is no longer in the group.
+  const members = new Set(group.members.map(String));
+  if (expense.splits.some((sp) => Number(sp.share) > 0 && !members.has(String(sp.userId))))
+    return bad(field, "Someone in this split has left the group, so the amount can't be changed.", 409, "MEMBER_LEFT");
+
+  const splits = resplitAmount({ expense, group, newMinor, currency: groupCurrency });
+  const snapshot = (rows) => rows.map((sp) => ({ userId: String(sp.userId), share: sp.share }));
+  return {
+    set: { amount: newAmount, splits, ...fxSet },
+    revision: {
+      at: new Date(),
+      by: uid,
+      kind: "amount_edit",
+      before: { amount: expense.amount, ...fxBefore, splits: snapshot(expense.splits) },
+      after: { amount: newAmount, ...fxAfter, splits: snapshot(splits) },
+    },
+  };
+};
+
+// PATCH /api/expenses/:expenseId - the payer fixes their own bill. Body, all optional:
+//   { description, category, notes }  labels, balances stay as they are
+//   { amount }                        new total, in the group currency
+//   { originalAmount }                new total of a bill paid in another currency
+// A new total is split between the same people by the same rule and kept as a
+// revision. Settle-ups already made are untouched: balances move by the difference.
 export const updateExpense = async (req, res) => {
   try {
     const found = await loadOwnExpense(req, res);
     if (!found) return;
-    const { expense, group } = found;
-    const { description, category, notes } = req.body || {};
+    const { uid, expense, group } = found;
+    const { description, category, notes, amount, originalAmount } = req.body || {};
+    if ([description, category, notes, amount, originalAmount].every((v) => v === undefined))
+      return res.status(400).json({ message: "Nothing to update." });
+
+    const set = {};
     if (description !== undefined) {
       if (typeof description !== "string" || !description.trim())
         return res.status(400).json({ field: "description", message: "Description is required." });
@@ -364,29 +442,54 @@ export const updateExpense = async (req, res) => {
         return res.status(400).json({ field: "description", message: "Description must be under 200 characters." });
       if (description.trim().toLowerCase().startsWith("settlement"))
         return res.status(400).json({ field: "description", message: "Pick a different description." });
-      expense.description = description.trim();
+      set.description = description.trim();
     }
     if (category !== undefined) {
       if (!VALID_CATEGORIES.includes(category))
         return res.status(400).json({ field: "category", message: "Invalid category. Choose from: " + VALID_CATEGORIES.join(", ") + "." });
-      expense.category = category;
+      set.category = category;
     }
     if (notes !== undefined) {
       if (notes !== null && (typeof notes !== "string" || notes.length > 500))
         return res.status(400).json({ field: "notes", message: "Notes must be under 500 characters." });
-      expense.notes = typeof notes === "string" ? notes.trim() : "";
+      set.notes = typeof notes === "string" ? notes.trim() : "";
     }
-    if (description === undefined && category === undefined && notes === undefined)
-      return res.status(400).json({ message: "Nothing to update." });
-    // Labels only: the amount, rate and split stay exactly as posted.
-    expense.lastEditedBy = found.uid;
-    await expense.save();
-    emitExpenseChange(expense.groupId, group.members.map(String));
-    const populated = await Expense.findById(expense._id)
-      .populate("paidBy", "name email")
-      .populate("splits.userId", "name email")
-      .lean();
-    res.json(populated);
+
+    let revision = null;
+    if (amount !== undefined || originalAmount !== undefined) {
+      const change = correctedAmount({ uid, expense, group, amount, originalAmount });
+      if (change.error) return res.status(change.error.status).json(change.error.body);
+      if (!change.unchanged) {
+        Object.assign(set, change.set);
+        revision = change.revision;
+      }
+    }
+
+    if (Object.keys(set).length) {
+      // Only if nobody changed it in between (two taps, two devices).
+      const result = await Expense.updateOne(
+        { _id: expense._id, updatedAt: expense.updatedAt ?? null },
+        { $set: { ...set, lastEditedBy: uid }, ...(revision && { $push: { revisions: revision } }) },
+        { runValidators: true }
+      );
+      if (!result.matchedCount)
+        return res.status(409).json({ code: "EXPENSE_CHANGED", message: "This expense just changed. Reload and try again." });
+
+      const memberIds = group.members.map(String);
+      emitExpenseChange(expense.groupId, memberIds);
+      const recipients = memberIds.filter((id) => id !== String(uid));
+      if (revision && recipients.length) {
+        const groupCurrency = groupCurrencyOf(group);
+        void createNotification(
+          recipients,
+          `${req.user.name || "A member"} changed "${set.description || expense.description}" from ${inCurrency(expense.amount, groupCurrency)} to ${inCurrency(set.amount, groupCurrency)} in "${group.name}"`,
+          `/groups/${expense.groupId}`,
+          "expense",
+          { groupName: group.name, groupId: String(expense.groupId), amount: set.amount, category: set.category || expense.category || "general" }
+        );
+      }
+    }
+    res.json(await populateAdded(expense._id));
   } catch (err) {
     console.error("❌ updateExpense:", err.message);
     res.status(500).json({ message: "Couldn't update that expense." });
@@ -502,7 +605,7 @@ export const deleteExpense = async (req, res) => {
     if (recipients.length) {
       void createNotification(
         recipients,
-        `${req.user.name || "A member"} deleted the expense "${expense.description}" of ₹${expense.amount} in "${group.name}"`,
+        `${req.user.name || "A member"} deleted the expense "${expense.description}" of ${inCurrency(expense.amount, groupCurrencyOf(group))} in "${group.name}"`,
         `/groups/${expense.groupId}`,
         "expense",
         { groupName: group.name, groupId: String(expense.groupId), amount: expense.amount, category: expense.category || "general" }

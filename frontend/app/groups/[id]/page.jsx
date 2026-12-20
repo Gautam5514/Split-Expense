@@ -29,6 +29,7 @@ import {
   MessageCircleMore,
   Eye,
   Trash2,
+  Pencil,
   ChevronDown,
   CalendarDays,
   QrCode,
@@ -68,6 +69,8 @@ import StatementCard from "@/components/group/StatementCard";
 import CategoryBreakdown from "@/components/group/CategoryBreakdown";
 import TierBadge from "@/components/ui/TierBadge";
 import FxChargedModal from "@/components/group/FxChargedModal";
+import EditExpenseModal from "@/components/group/EditExpenseModal";
+import { canChangeExpense } from "@/lib/expenseEdit";
 import { originalOf, fmtMoney as fmtFx, fmtDate as fmtYmd, SOURCE_LABEL } from "@/lib/fx";
 
 const fmtDate = new Intl.DateTimeFormat("en-IN", {
@@ -91,6 +94,7 @@ export default function GroupDetailPage() {
   const [balances, setBalances] = useState(null);
   const [pendingSettlements, setPendingSettlements] = useState([]);
   const [showExpenseModal, setShowExpenseModal] = useState(false);
+  const [editingExpense, setEditingExpense] = useState(null); // posted expense being corrected
   const [chargedFor, setChargedFor] = useState(null); // expense being set to the card's amount
   const [showOcrModal, setShowOcrModal] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
@@ -688,6 +692,9 @@ export default function GroupDetailPage() {
                               <p className="font-semibold text-foreground text-sm truncate">{exp.description}</p>
                               <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
                                 {payerLabel(exp)} · {fmtDate.format(new Date(exp.date))}
+                                {exp.revisions?.length > 0 && (
+                                  <span title={`First added as ${money(exp.revisions[0]?.before?.amount)}`}> · edited</span>
+                                )}
                               </p>
                               {(() => {
                                 const orig = originalOf(exp);
@@ -701,9 +708,6 @@ export default function GroupDetailPage() {
                                       · {SOURCE_LABEL[src] || "Rate"}{src !== "actual_debit" && (exp.fx?.rate || exp.fxRate) ? ` ${exp.fx?.rate || exp.fxRate}` : ""}
                                       {src === "frankfurter" && exp.fx?.effectiveDate ? ` (${fmtYmd(exp.fx.effectiveDate)})` : ""}
                                     </span>
-                                    {exp.revisions?.length > 0 && (
-                                      <span className="text-[10px] font-semibold px-1.5 rounded bg-muted text-muted-foreground" title="The conversion was corrected after it was added">edited</span>
-                                    )}
                                     {mine && !group.isCompleted && !(exp.payers?.length > 1) && src !== "actual_debit" && (
                                       <button type="button" onClick={() => setChargedFor(exp)}
                                         className="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
@@ -725,6 +729,13 @@ export default function GroupDetailPage() {
                                   onClick={() => { setSelectedOcr(exp); setShowOcrModal(true); }}
                                   className="text-muted-foreground hover:text-primary p-1 rounded cursor-pointer transition">
                                   <Eye size={13} />
+                                </button>
+                              )}
+                              {canChangeExpense(exp, group, meId) && (
+                                <button type="button" onClick={() => setEditingExpense(exp)}
+                                  aria-label={`Edit ${exp.description}`} title="Edit or delete"
+                                  className="w-9 h-9 -my-1 flex items-center justify-center rounded-full text-muted-foreground hover:text-primary hover:bg-muted cursor-pointer transition">
+                                  <Pencil size={14} />
                                 </button>
                               )}
                               <div className="text-right">
@@ -911,6 +922,11 @@ export default function GroupDetailPage() {
           <AddExpenseModal group={group} meId={meId} onClose={() => setShowExpenseModal(false)} onSuccess={handleExpenseAdded} />
         )}
       </AnimatePresence>
+      {editingExpense && (
+        <EditExpenseModal key={editingExpense._id} expense={editingExpense} group={group} currency={currency}
+          onClose={() => setEditingExpense(null)}
+          onSaved={() => { fetchExpenses(); fetchBalances(); fetchSummary(); }} />
+      )}
       {chargedFor && (
         <FxChargedModal expense={chargedFor} currency={currency} onClose={() => setChargedFor(null)}
           onSaved={() => { fetchExpenses(); fetchBalances(); fetchSummary(); }} />

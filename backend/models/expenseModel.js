@@ -53,12 +53,13 @@ const fxSchema = new mongoose.Schema(
 );
 
 // One entry per change that moved money on this expense (e.g. the card
-// statement came in and the group agreed to use the amount charged).
+// statement came in and the group agreed to use the amount charged, or the
+// payer fixed a mistyped amount).
 const revisionSchema = new mongoose.Schema(
   {
     at: { type: Date, default: Date.now },
     by: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    kind: { type: String, enum: ["fx_reprice"], required: true },
+    kind: { type: String, enum: ["fx_reprice", "amount_edit"], required: true },
     reason: { type: String, default: null, maxlength: 200 },
     before: { type: mongoose.Schema.Types.Mixed, required: true },
     after: { type: mongoose.Schema.Types.Mixed, required: true },

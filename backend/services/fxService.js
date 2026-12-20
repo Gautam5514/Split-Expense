@@ -385,6 +385,47 @@ export const reallocateSplits = (splits, newGroupMinor, groupCurrency) => {
 };
 
 /**
+ * The splits of an expense whose amount was corrected: same people, same rule.
+ * Stored shares are already rounded (100 / 3 = 33.34 + 33.33 + 33.33), so
+ * scaling them up would carry the paisa along (3334 / 3333 / 3333 on 10,000).
+ * When the shares still match the rule they came from - equal, or the group's
+ * own shares / percentages - the rule is applied to the new total. Anything
+ * else (exact amounts) keeps its proportions.
+ */
+export const resplitAmount = ({ expense, group, newMinor, currency }) => {
+  const scale = 10 ** minorUnitOf(currency);
+  const current = expense.splits.map((s) => ({
+    id: String(s.userId?._id || s.userId),
+    minor: BigInt(Math.round(Number(s.share) * scale)),
+  }));
+  const total = current.reduce((a, s) => a + s.minor, 0n);
+  const tolerance = BigInt(current.length); // rounding left over from the split
+
+  const ds = group?.settings?.defaultSplit;
+  const saved = new Map((ds?.weights || []).map((w) => [String(w.userId), String(Number(w.value) || 0)]));
+  let rows = null;
+  if (expense.splitType === "equal") rows = current.map((s) => ({ id: s.id, weight: "1" }));
+  else if (expense.splitType === "shares" && ds?.type === "shares")
+    rows = current.map((s) => ({ id: s.id, weight: saved.get(s.id) ?? "1" }));
+  else if (expense.splitType === "percent" && ds?.type === "percent" && current.every((s) => saved.has(s.id)))
+    rows = current.map((s) => ({ id: s.id, weight: saved.get(s.id) }));
+
+  if (rows?.some((r) => Number(r.weight) > 0)) {
+    const expected = new Map(allocate(total, rows).map((p) => [p.id, p.minor]));
+    const followsRule = current.every((s) => {
+      const diff = s.minor - expected.get(s.id);
+      return (diff < 0n ? -diff : diff) <= tolerance;
+    });
+    if (followsRule)
+      return allocate(newMinor, rows).map((p) => ({
+        userId: new mongoose.Types.ObjectId(p.id),
+        share: minorToNumber(p.minor, currency),
+      }));
+  }
+  return reallocateSplits(expense.splits, newMinor, currency);
+};
+
+/**
  * The frozen conversion of an expense saved through the old contract
  * (client-sent fxRate), so history and exports show it the same way.
  */
