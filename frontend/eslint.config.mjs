@@ -32,6 +32,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "coverage/**",
     "next-env.d.ts",
+    // Third-party minified libraries (GSAP), shipped as they are.
+    "public/**/*.min.js",
   ]),
 ]);
 
