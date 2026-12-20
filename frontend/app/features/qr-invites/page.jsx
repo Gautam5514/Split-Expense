@@ -1,4 +1,12 @@
 import FeaturePageLayout from "@/components/FeaturePageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/features/qr-invites",
+  title: "QR Code & Link Invites for Expense Groups | SplitEase",
+  description:
+    "Invite friends to a shared expense group with a QR code or a link. They scan or tap to join, with no typing out emails one at a time.",
+});
 
 const useCase = {
   heading: "Getting six friends into one group shouldn't take six messages",

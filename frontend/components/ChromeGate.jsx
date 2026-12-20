@@ -4,11 +4,11 @@ import { usePathname } from "next/navigation";
 
 /**
  * Hides global "chrome" (navbar, footer, cursor, prompts) on routes that should
- * render full-bleed. No route opts out right now; add paths to the list below.
+ * render full-bleed. Add paths to the list below.
  *
  * Every other route renders children exactly as before.
  */
-const CHROMELESS_ROUTES = [];
+const CHROMELESS_ROUTES = ["/rewind"];
 
 export default function ChromeGate({ children }) {
   const pathname = usePathname();

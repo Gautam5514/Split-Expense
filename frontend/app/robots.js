@@ -5,21 +5,9 @@ export default function robots() {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: [
-        "/api/",
-        "/login",
-        "/register",
-        "/reset-password",
-        "/dashboard",
-        "/users",
-        "/profile",
-        "/settings",
-        "/chat",
-        "/groupchat",
-        "/groups/",
-        "/join/",
-        "/invite/",
-      ],
+      // Signed-in pages are not blocked here: a crawler has to be able to open
+      // them to see the noindex header set in next.config.ts.
+      disallow: ["/api/"],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,

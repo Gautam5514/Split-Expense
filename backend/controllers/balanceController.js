@@ -279,7 +279,7 @@ export const getWidgetSummary = async (req, res) => {
     if (!uid) return res.status(401).json({ message: "Unauthorized" });
     const me = String(uid);
     const groups = await Group.find({ members: new mongoose.Types.ObjectId(uid), isCompleted: { $ne: true } })
-      .populate("members", "name").select("_id name members").lean();
+      .populate("members", "name").select("_id name members icon settings.currency createdAt").lean();
     const groupIds = groups.map((g) => g._id);
     const names = new Map();
     for (const g of groups) for (const m of g.members || []) if (m?._id) names.set(String(m._id), m.name);
@@ -297,15 +297,25 @@ export const getWidgetSummary = async (req, res) => {
 
     // Per-person: net up the minimal settlement of every group by counterpart.
     const perPerson = new Map(); // otherId -> { amount (+ they owe me), groupId }
+    const groupList = []; // the group widgets: my balance in each, most recently used first
     let totalOwed = 0, totalOwe = 0;
     for (const g of groups) {
       const members = (g.members || []).map((m) => String(m._id || m));
       const active = new Set(members);
       const bal = {};
       for (const id of members) bal[id] = 0;
-      applyExpenses(bal, active, byGroup.get(String(g._id)) || []);
+      const bills = byGroup.get(String(g._id)) || [];
+      applyExpenses(bal, active, bills);
       const mine = bal[me] || 0;
       if (mine > 0.01) totalOwed += mine; else if (mine < -0.01) totalOwe += Math.abs(mine);
+      const last = bills.find((e) => !e.isSettlement);
+      groupList.push({
+        id: String(g._id), name: g.name, icon: g.icon || null, currency: g.settings?.currency || "INR",
+        balance: to2(mine), members: members.length,
+        latest: last ? { description: last.description, amount: to2(last.amount) } : null,
+        // Use is when a bill was added, not the date written on it (which can be in the future).
+        usedAt: new Date(bills.reduce((t, e) => Math.max(t, +(e.createdAt || e.date || 0)), +(g.createdAt || 0))),
+      });
       for (const t of buildSettlement(bal)) {
         const other = t.to === me ? t.from : t.from === me ? t.to : null;
         if (!other) continue;
@@ -337,6 +347,7 @@ export const getWidgetSummary = async (req, res) => {
       month: { spend: to2(monthSpend), count: monthCount },
       latest: latest ? { description: latest.description, amount: to2(latest.amount), group: groupName.get(String(latest.groupId)) || "", groupId: String(latest.groupId), date: latest.date } : null,
       groups: groups.length,
+      groupList: groupList.sort((a, b) => b.usedAt - a.usedAt).slice(0, 20),
       updatedAt: new Date(),
     });
   } catch (err) {

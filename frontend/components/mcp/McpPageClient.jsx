@@ -11,7 +11,7 @@ import {
   Copy,
   Plug,
   ShieldCheck,
-  Sparkles,
+  MessageSquareText,
   CheckCircle2,
   KeyRound,
 } from "lucide-react";
@@ -701,7 +701,7 @@ export default function McpPageClient() {
 
         <motion.div {...fadeUp} className="mt-10 rounded-2xl border border-white/[0.08] bg-[#0B0B0F] p-6 sm:p-8">
           <p className="mb-4 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
-            <Sparkles size={13} className="text-cyan-400" />
+            <MessageSquareText size={13} className="text-cyan-400" />
             Try asking
           </p>
           <div className="grid gap-2.5 sm:grid-cols-2">

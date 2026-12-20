@@ -24,6 +24,16 @@ const AUTHOR_ICONS = { github: Github, x: XIcon, linkedin: Linkedin, instagram: 
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://splitease.tech";
 
+// Link previews (WhatsApp, X...) drop multi-megabyte images, so each PNG cover
+// has a light JPG copy in public/blog/social. Uploaded covers are full URLs and
+// the WebP ones are already small, so those are used as they are.
+// Posts with a drawn cover have no image file and fall back to the logo.
+const FALLBACK_IMAGE = "/logo.png";
+const socialImage = (src = FALLBACK_IMAGE) =>
+  (src.startsWith("/blog/") && src.endsWith(".png")) || src === "/mcp-hub.png" && src.endsWith(".png")
+    ? `/blog/social/${src.split("/").pop().replace(/\.png$/, ".jpg")}`
+    : src;
+
 export function generateStaticParams() {
   return BLOG_POSTS.map((p) => ({ slug: p.slug }));
 }
@@ -33,7 +43,8 @@ export async function generateMetadata({ params }) {
   const post = await getMergedPostBySlug(slug);
   if (!post) return {};
   return {
-    title: post.title,
+    // metaTitle: a search-length title for posts whose headline gets cut off in results.
+    title: post.metaTitle ? { absolute: post.metaTitle } : post.title,
     description: post.description,
     keywords: post.keywords,
     alternates: { canonical: `${siteUrl}/blog/${post.slug}` },
@@ -44,13 +55,13 @@ export async function generateMetadata({ params }) {
       description: post.description,
       siteName: "SplitEase",
       publishedTime: post.date,
-      images: [{ url: post.cover.image, width: 1672, height: 941, alt: post.cover.alt }],
+      images: [{ url: socialImage(post.cover.image), alt: post.cover.alt }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.description,
-      images: [post.cover.image],
+      images: [socialImage(post.cover.image)],
     },
   };
 }
@@ -98,7 +109,7 @@ export default async function BlogPostPage({ params }) {
           name: "SplitEase",
           logo: { "@type": "ImageObject", url: `${siteUrl}/logo-icon.png` },
         },
-        image: `${siteUrl}${post.cover.image}`,
+        image: new URL(post.cover.image || FALLBACK_IMAGE, siteUrl).href,
       },
       {
         "@type": "FAQPage",

@@ -34,3 +34,7 @@ frontend/.git.frontend-backup/
 
 # Local notes
 INTERVIEW_PREP.md
+
+# Large source videos and local tool settings (keep on this computer only)
+walkthrough-videos/
+.codex/

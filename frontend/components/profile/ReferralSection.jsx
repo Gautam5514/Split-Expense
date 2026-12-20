@@ -8,7 +8,7 @@ import toast from "@/lib/toast";
 import { playCoinEarn } from "@/lib/coinSound";
 import {
   Copy, Share2, Gift, Users, Trophy, CheckCircle2,
-  Clock, Check, Loader2, Sparkles, AlertCircle, MessageCircle, Palette, ArrowRight,
+  Clock, Check, Loader2, Coins, AlertCircle, MessageCircle, Palette, ArrowRight,
 } from "lucide-react";
 import CoinIcon from "@/components/ui/CoinIcon";
 
@@ -250,7 +250,7 @@ export default function ReferralSection() {
                   className="absolute bottom-0 left-0 h-16 w-16 drop-shadow-[0_10px_18px_rgba(245,158,11,0.45)] sm:h-[4.5rem] sm:w-[4.5rem]"
                 >
                   <CoinIcon size="100%" />
-                  <Sparkles size={13} className="absolute -top-1.5 -right-1 text-amber-100 drop-shadow" />
+                  <Coins size={13} className="absolute -top-1.5 -right-1 text-amber-100 drop-shadow" />
                 </motion.div>
               </div>
             </div>
@@ -344,7 +344,7 @@ export default function ReferralSection() {
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles size={14} className="text-amber-500" />
+                <Coins size={14} className="text-amber-500" />
                 <span className="text-sm font-bold text-foreground">{eliteClub.tier.name}</span>
               </div>
               {eliteClub.nextTier && (

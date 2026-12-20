@@ -1,4 +1,12 @@
 import InfoPageLayout from "@/components/InfoPageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/privacy",
+  title: "Privacy Policy | SplitEase",
+  description:
+    "What account and expense data SplitEase collects, how it is used, who in your group can see it, and the controls you have. We do not sell your data.",
+});
 
 const sections = [
   {

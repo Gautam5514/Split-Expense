@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Users, UsersRound, Receipt, MessageSquare, Newspaper, Briefcase,
-  Mail, ArrowUpRight, FileText, Inbox, Plus, ExternalLink, Sparkles,
+  Mail, ArrowUpRight, FileText, Inbox, Plus, ExternalLink, LayoutDashboard,
 } from "lucide-react";
 import { adminApi } from "@/lib/adminApi";
 import toast from "@/lib/toast";
@@ -182,7 +182,7 @@ export default function AdminDashboardPage() {
 
             <Card className="min-w-0 p-5 sm:p-6">
               <h2 className="flex items-center gap-2 text-[13.5px] font-extrabold text-white">
-                <Sparkles size={14} className="text-cyan-300" />
+                <LayoutDashboard size={14} className="text-cyan-300" />
                 Quick actions
               </h2>
               <div className="mt-4 grid grid-cols-2 gap-2.5">

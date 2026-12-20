@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import Footer from "@/components/Footer";
+import { SITE_URL } from "@/lib/pageMetadata";
 import { PlayStoreButton } from "@/components/PlayStoreLink";
 
 /* Shared shell for every standalone feature page (AI Expense Splitter,
@@ -46,8 +47,19 @@ export default function FeaturePageLayout({
   steps = [],
   currentHref,
 }) {
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Features", item: `${SITE_URL}/what-we-offer` },
+      { "@type": "ListItem", position: 3, name: title, item: `${SITE_URL}${currentHref}` },
+    ],
+  };
+
   return (
     <div className="min-h-[100dvh] overflow-x-clip bg-[#030303] text-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
       {/* Hero */}
       <header className="relative px-6 pb-20 pt-28 sm:pt-32">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_50%_0%,rgba(147,137,244,0.07)_0%,transparent_70%)]" />

@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  Plane, Home, Briefcase, Sparkles, ChevronRight, ChevronLeft, Camera, Search,
+  Plane, Home, Briefcase, Shapes, ChevronRight, ChevronLeft, Camera, Search,
   CalendarDays, Wallet, Receipt, Link2, Check, Palmtree, Sun, Mountain,
 } from "lucide-react";
 
@@ -15,7 +15,7 @@ const TYPES = [
   { key: "trip", label: "Trip", tagline: "Budget, dates and split-as-you-go", accent: ["#3B82F6", "#4338CA"], icon: Plane, name: "Goa Trip" },
   { key: "roommate", label: "Roommates", tagline: "Rent, bills, groceries - month after month", accent: ["#F97316", "#C2410C"], icon: Home, name: "Flat 302" },
   { key: "business", label: "Business", tagline: "Partners, receipts and clean reports", accent: ["#0D9488", "#134E4A"], icon: Briefcase, name: "Delhi Client Visit" },
-  { key: "general", label: "Other", tagline: "Anything else you share", accent: ["#C026D3", "#6B21A8"], icon: Sparkles, name: "Office Lunch" },
+  { key: "general", label: "Other", tagline: "Anything else you share", accent: ["#C026D3", "#6B21A8"], icon: Shapes, name: "Office Lunch" },
 ];
 
 const PEOPLE = [
@@ -155,7 +155,7 @@ export default function HeroCreateGroupPhone() {
                     </span>
                   </span>
                   <div className="flex h-11 flex-1 items-center gap-2 rounded-full border-[1.5px] border-[#14142b] bg-white px-3.5 text-sm font-semibold">
-                    <Sparkles size={15} className="text-[#a3a3b5]" />
+                    <Shapes size={15} className="text-[#a3a3b5]" />
                     <span className="truncate">{type.name}</span>
                     <span className="-ml-1 h-[18px] w-[1.5px] animate-pulse bg-[#2b2870]" />
                   </div>

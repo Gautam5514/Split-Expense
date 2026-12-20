@@ -3,7 +3,7 @@ import AboutPageClient from "@/components/about/AboutPageClient";
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://splitease.tech";
 
 export const metadata = {
-  title: "Gautam Pandit — Founder & Developer of SplitEase | About Us",
+  title: { absolute: "Gautam Pandit: Founder & Developer of SplitEase" },
   description:
     "Meet Gautam Pandit, founder and sole developer of SplitEase (splitease.tech). Learn about the story, technology, and vision behind the zero-paywall group expense manager.",
   keywords: [

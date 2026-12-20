@@ -10,6 +10,7 @@ export const BLOG_POSTS = [
   ...COMPARISON_BLOG_POSTS,
   {
     slug: "splitease-ultimate-group-expense-splitter-guide",
+    metaTitle: "SplitEase Guide: A Free Group Expense Splitter",
     category: "Product Spotlight",
     title: "SplitEase (splitease.tech): The Smart, Zero-Paywall Expense Splitter Changing How Groups Share Money",
     description:
@@ -92,6 +93,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "why-students-flatmates-and-trip-planners-must-use-splitease",
+    metaTitle: "Expense Splitting for Students & Flatmates | SplitEase",
     category: "Must-Have Guide",
     title: "Students, Flatmates & Trip Planners: Why SplitEase Is Your Non-Negotiable App in 2026",
     description:
@@ -173,6 +175,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "gautam-pandit-founder-splitease-story",
+    metaTitle: "Gautam Pandit: The Story Behind SplitEase",
     category: "Founder Story",
     title: "Gautam Pandit: The Story Behind SplitEase - Why I Built It, and Everything I Learned Along the Way",
     description:
@@ -293,6 +296,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "how-to-split-expenses-with-friends",
+    metaTitle: "How to Split Expenses With Friends (2026 Guide) | SplitEase",
     category: "Guides",
     title: "How to Split Expenses With Friends Without Ruining the Friendship",
     description:
@@ -360,6 +364,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "best-way-to-split-rent-with-roommates",
+    metaTitle: "Best Way to Split Rent With Roommates (2026) | SplitEase",
     category: "Roommates",
     title: "The Best Way to Split Rent and Bills With Roommates in 2026",
     description:
@@ -492,6 +497,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "best-splitwise-alternatives",
+    metaTitle: "Best Splitwise Alternatives in 2026 (Free) | SplitEase",
     category: "Comparisons",
     title: "Best Splitwise Alternatives in 2026 (Free & Feature-Rich)",
     description:
@@ -552,6 +558,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "how-to-settle-group-debts-smartly",
+    metaTitle: "How to Settle Group Debts in Fewer Payments | SplitEase",
     category: "Money Math",
     title: "Settle Up Smarter: The Math That Turns 12 IOUs Into 2 Payments",
     description:
@@ -609,6 +616,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "ai-receipt-scanning-expense-tracking",
+    metaTitle: "AI Receipt Scanning for Expense Tracking | SplitEase",
     category: "Product",
     title: "AI + OCR: How Receipt Scanning Is Killing Manual Expense Entry",
     description:
@@ -665,6 +673,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "how-to-split-a-restaurant-bill-fairly",
+    metaTitle: "How to Split a Restaurant Bill Fairly: 6 Methods",
     category: "Dining",
     title: "How to Split a Restaurant Bill Fairly: 6 Simple Methods",
     description:
@@ -729,6 +738,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "split-expenses-on-an-international-group-trip",
+    metaTitle: "How to Split Expenses on an International Group Trip",
     category: "Travel",
     title: "How to Split Expenses on an International Group Trip",
     description:
@@ -857,6 +867,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "ways-to-split-a-bill-equally-percentages-shares",
+    metaTitle: "4 Ways to Split a Bill: Equal, %, Shares or Exact",
     category: "Money Math",
     title: "4 Ways to Split a Bill: Equal, Percentage, Shares or Exact Amount",
     description:
@@ -923,6 +934,7 @@ export const BLOG_POSTS = [
   },
   {
     slug: "wedding-expense-tracker-budget-guide",
+    metaTitle: "Wedding Expense Tracker & Shared Budget Guide | SplitEase",
     category: "Events",
     title: "Wedding Expense Tracker: How to Share Costs Without Confusion",
     description:

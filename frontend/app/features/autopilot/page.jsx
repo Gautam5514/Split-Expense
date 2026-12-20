@@ -3,7 +3,7 @@ import AutopilotFeatureClient from "@/components/features/AutopilotFeatureClient
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://splitease.tech";
 
 export const metadata = {
-  title: "Autopilot — Your AI assistant for shared expenses | SplitEase",
+  title: { absolute: "Autopilot: AI Assistant for Shared Expenses | SplitEase" },
   description:
     "Tell SplitEase Autopilot what you need in plain English or Hinglish. It plans groups, people, bills and budgets, shows the exact split, and changes nothing until you approve.",
   keywords: ["SplitEase Autopilot", "AI expense assistant", "split bills with AI", "Hinglish expense app", "AI agent for expenses"],

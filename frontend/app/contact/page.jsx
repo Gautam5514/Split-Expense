@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, ArrowUpRight, ChevronDown, Clock, Loader2, Mail, MessageSquare,
-  Phone, Send, ShieldCheck, Sparkles,
+  Phone, Send, ShieldCheck, Lightbulb,
 } from "lucide-react";
 import toast from "@/lib/toast";
 import { api } from "@/lib/api";
@@ -269,7 +269,7 @@ export default function ContactPage() {
             </div>
 
             <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0F] p-6">
-              <Sparkles className="mb-3 h-5 w-5 text-cyan-400" />
+              <Lightbulb className="mb-3 h-5 w-5 text-cyan-400" />
               <h3 className="font-bold text-white">What to include</h3>
               <p className="mt-2 text-sm leading-6 text-white/50">
                 Account email, group name, invite link or expense title, and a screenshot when useful.

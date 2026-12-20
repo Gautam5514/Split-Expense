@@ -13,7 +13,7 @@ import {
   Loader2,
   CheckCircle2,
   LayoutGrid,
-  Sparkles,
+  Lightbulb,
   KeyRound,
 } from "lucide-react";
 import InviteModal from "@/components/InviteModal";
@@ -155,7 +155,7 @@ export default function DashboardPage() {
         {!loading && groups.length === 0 && (
           <div className="rounded-[1.75rem] border border-border bg-card p-8 sm:p-12 text-center shadow-sm">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Sparkles size={26} />
+              <Lightbulb size={26} />
             </div>
             <h2 className="text-lg font-bold text-foreground mb-1">No groups yet</h2>
             <p className="text-muted-foreground text-sm">

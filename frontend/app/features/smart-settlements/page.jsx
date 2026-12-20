@@ -1,4 +1,12 @@
 import FeaturePageLayout from "@/components/FeaturePageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/features/smart-settlements",
+  title: "Smart Settlements: Settle Group Debts in Fewer Payments",
+  description:
+    "See live balances and clear a group's debts in the fewest transfers. Each payment is confirmed by the person receiving it before the balance changes.",
+});
 
 const useCase = {
   heading: "Balances that update themselves",

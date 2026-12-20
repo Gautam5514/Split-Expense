@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Send, CalendarClock, Megaphone, Sparkles, CalendarCheck, ListChecks } from "lucide-react";
+import { Send, CalendarClock, Megaphone, Clock, CalendarCheck, ListChecks } from "lucide-react";
 import { adminApi } from "@/lib/adminApi";
 import toast from "@/lib/toast";
 import { Card, LoadingBlock, PageHeader, PrimaryButton, SecondaryButton, StatusPill, Switch, inputCls, labelCls } from "@/components/admin/AdminUI";
@@ -185,7 +185,7 @@ export default function AdminNotificationsPage() {
                 {status.broadcasts.map(b => (
                   <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/[0.04] px-3 py-2 text-sm">
                     <span className="min-w-0 flex-1"><span className="block truncate font-medium text-white/90">{b.title}</span><span className="block truncate text-xs text-white/50">{b.body}</span></span>
-                    <span className="flex items-center gap-2 text-xs text-white/60"><Sparkles size={12} />{when(b.at)} · {b.audience}{b.stats?.sent != null ? ` · ${b.stats.sent} sent` : ""}<StatusPill tone={b.status === "done" ? "emerald" : b.status === "cancelled" ? "neutral" : "amber"}>{b.status}</StatusPill>
+                    <span className="flex items-center gap-2 text-xs text-white/60"><Clock size={12} />{when(b.at)} · {b.audience}{b.stats?.sent != null ? ` · ${b.stats.sent} sent` : ""}<StatusPill tone={b.status === "done" ? "emerald" : b.status === "cancelled" ? "neutral" : "amber"}>{b.status}</StatusPill>
                       {["scheduled", "sending"].includes(b.status) && <SecondaryButton type="button" onClick={() => cancel(b.id)}>Cancel</SecondaryButton>}
                     </span>
                   </li>

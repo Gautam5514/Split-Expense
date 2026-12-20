@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, Check, Sparkles, Users } from "lucide-react";
+import { ArrowUpRight, Check, ReceiptText, Users } from "lucide-react";
 
 const people = [
   { name: "You", initials: "YO", color: "from-cyan-300 to-cyan-600" },
@@ -81,7 +81,7 @@ export default function AuthVisual({ mode = "login" }) {
 
       <div className="absolute bottom-9 left-10 right-10">
         <div className="mb-4 flex items-center gap-2 text-cyan-200">
-          <Sparkles className="h-4 w-4" />
+          <ReceiptText className="h-4 w-4" />
           <span className="text-[10px] font-bold uppercase tracking-[0.22em]">Split smarter</span>
         </div>
         <div className="flex items-end justify-between gap-8">

@@ -9,7 +9,7 @@ import { getAllPosts } from "@/lib/blogPostsServer";
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://splitease.tech";
 
 export const metadata = {
-  title: "Blog — Expense Splitting Tips, Guides & Product News",
+  title: { absolute: "Expense Splitting Tips & Guides | SplitEase Blog" },
   description:
     "Practical guides on splitting expenses with friends, roommates and travel groups — plus settlement math, app comparisons and SplitEase product news.",
   keywords: [

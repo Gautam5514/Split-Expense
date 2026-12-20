@@ -1,4 +1,12 @@
 import FeaturePageLayout from "@/components/FeaturePageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/features/secure-login",
+  title: "Secure Login for Your Shared Expenses | SplitEase",
+  description:
+    "How SplitEase keeps sign-in secure and protects your group's balances, receipts and chats from anyone who should not see them.",
+});
 
 const useCase = {
   heading: "Your balances and chats deserve better than a reused password",

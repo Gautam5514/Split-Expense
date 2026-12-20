@@ -3,7 +3,7 @@
 // its own title, description, FAQ schema, free calculator and internal links,
 // and is listed in sitemap.js. Keep claims to what the product really does.
 
-export const SEO_LAST_UPDATED = "2026-11-11";
+export const SEO_LAST_UPDATED = "2026-12-20";
 
 export const SEO_PAGES = [
   {
@@ -11,7 +11,7 @@ export const SEO_PAGES = [
     h1: "The free split bill app for friends, trips and flats",
     metaTitle: "Split Bill App: Free Bill Splitting for Groups | SplitEase",
     description:
-      "SplitEase is a free split bill app. Add a bill, choose who shares it, and see exactly who owes whom. Scan receipts, split equally or by amount, and settle up in fewer payments.",
+      "SplitEase is a free split bill app. Add a bill, choose who shares it, and see exactly who owes whom. Split equally or by amount, and settle up in fewer payments.",
     keywords: ["split bill app", "bill splitting app", "split bills with friends", "free bill splitter app", "SplitEase"],
     eyebrow: "Split bill app",
     intro: [
@@ -20,7 +20,7 @@ export const SEO_PAGES = [
     ],
     benefits: [
       { t: "Four ways to split", d: "Split equally, by exact amount, by percentage or by shares, so a bill is fair even when people ordered differently." },
-      { t: "Scan the receipt", d: "Snap a photo and the items are read for you, so you are not typing a long bill into a form." },
+      { t: "Keep the receipt", d: "Attach a photo or PDF of the bill, so everyone in the group can check the original." },
       { t: "Always up to date", d: "Everyone in the group sees the same balances as soon as a bill is added." },
       { t: "Fewer payments", d: "Smart settlement cancels out money that would just go in circles, so the group pays back in as few transfers as possible." },
     ],
@@ -30,7 +30,7 @@ export const SEO_PAGES = [
       ["Settle up", "See the simplified list of who pays whom and mark payments as done."],
     ],
     faqs: [
-      { q: "What is the best free app to split a bill?", a: "SplitEase lets you split bills with friends for free: unequal splits, receipt scanning, group balances and settle-up are all included without a paywall." },
+      { q: "What is the best free app to split a bill?", a: "SplitEase lets you split bills with friends for free: unequal splits, receipt attachments, group balances and settle-up are all included without a paywall." },
       { q: "Can I split a bill unequally?", a: "Yes. You can split equally, by exact amounts, by percentage or by shares, and choose exactly which people are part of each bill." },
       { q: "Do my friends need to install the app?", a: "No. SplitEase works in the browser, and people can join a group from an invite link." },
       { q: "How does SplitEase decide who pays whom?", a: "It adds up what each person paid and owes across the group, then reduces the result to the smallest practical set of payments." },
@@ -134,7 +134,7 @@ export const SEO_PAGES = [
     h1: "Split a restaurant bill fairly, item by item or equally",
     metaTitle: "Split a Restaurant Bill: Fair Methods + Free Tool | SplitEase",
     description:
-      "How to split a restaurant bill fairly: equally, by items, by percentage or by shares. Scan the receipt with SplitEase and settle up in seconds.",
+      "How to split a restaurant bill fairly: equally, by items, by percentage or by shares. Attach the receipt in SplitEase and settle up together.",
     keywords: ["split restaurant bill", "split dinner bill", "split the check", "restaurant bill splitter", "split bill by item"],
     eyebrow: "Restaurant bills",
     intro: [
@@ -142,18 +142,18 @@ export const SEO_PAGES = [
       "SplitEase can read the receipt for you, so assigning items takes seconds instead of a calculator and an argument.",
     ],
     benefits: [
-      { t: "Receipt scanning", d: "Photograph the bill and the line items are filled in." },
+      { t: "Receipt attached", d: "Photograph the bill and keep it with the expense for everyone to see." },
       { t: "Fair by item", d: "Assign dishes to the people who had them and share the rest." },
       { t: "Tip and tax shared fairly", d: "Add them to the total so each share is the real amount." },
     ],
     steps: [
-      ["Scan or enter the bill", "Total plus items if you want an exact split."],
+      ["Enter the bill", "Total plus items if you want an exact split."],
       ["Choose the split", "Equal, by item amount, percentage or shares."],
       ["Settle up", "Whoever paid gets paid back, and the group sees it."],
     ],
     faqs: [
       { q: "What is the fairest way to split a restaurant bill?", a: "If orders were similar, split equally. If they differed a lot, split by item and share tax and tip in proportion to what each person ordered." },
-      { q: "Can I scan a receipt to split it?", a: "Yes. SplitEase reads a photo of the receipt so you can fill in the bill faster." },
+      { q: "Can I add the receipt to a split?", a: "Yes. Attach a photo or PDF of the receipt to the expense and the whole group can see it. Automatic item reading is coming soon." },
     ],
     blog: ["how-to-split-a-restaurant-bill-fairly"],
     related: ["split-bill-calculator", "bill-splitter", "split-bill-app"],
@@ -251,16 +251,16 @@ export const SEO_PAGES = [
     h1: "A free Splitwise alternative with no paywall",
     metaTitle: "Splitwise Alternative: Free, No Paywall | SplitEase",
     description:
-      "Looking for a Splitwise alternative? SplitEase is free to split and settle, with receipt scanning, an AI assistant and no daily limits on adding expenses.",
+      "Looking for a Splitwise alternative? SplitEase is free to split and settle, with receipt attachments, an AI assistant and no daily limits on adding expenses.",
     keywords: ["splitwise alternative", "free splitwise alternative", "apps like splitwise", "splitwise vs splitease", "best expense splitting app"],
     eyebrow: "Splitwise alternative",
     intro: [
       "If you want to split bills without hitting limits or upgrade prompts, SplitEase is built to be free for the core job: adding expenses, splitting them and settling up.",
-      "It also adds receipt scanning and an AI assistant that plans splits in plain English or Hinglish, and waits for your approval before changing anything.",
+      "It also adds receipt attachments and an AI assistant that plans splits in plain English or Hinglish, and waits for your approval before changing anything.",
     ],
     benefits: [
       { t: "Free to split and settle", d: "No paywall on the features you use every day." },
-      { t: "Receipt OCR", d: "Scan instead of typing every line." },
+      { t: "Receipts included", d: "Attach the original bill to any expense." },
       { t: "Autopilot assistant", d: "Describe what you need and review the plan before anything changes." },
       { t: "Web and mobile", d: "Use it from the browser or the app." },
     ],
@@ -270,7 +270,7 @@ export const SEO_PAGES = [
       ["Settle up", "See the simplified payments."],
     ],
     faqs: [
-      { q: "What is a good free alternative to Splitwise?", a: "SplitEase is a free alternative for splitting group expenses. It supports unequal splits, receipt scanning and simplified settlements without a paywall on the core features." },
+      { q: "What is a good free alternative to Splitwise?", a: "SplitEase is a free alternative for splitting group expenses. It supports unequal splits, receipt attachments and simplified settlements without a paywall on the core features." },
       { q: "Is SplitEase really free?", a: "Splitting expenses and settling up are free in SplitEase." },
     ],
     blog: ["best-splitwise-alternatives"],
@@ -354,11 +354,11 @@ export const SEO_PAGES = [
     ],
     steps: [
       ["Make a group", "Trip, flat or office lunch."],
-      ["Add bills", "Type them, scan the receipt or ask Autopilot."],
+      ["Add bills", "Type them, attach the receipt or ask Autopilot."],
       ["Settle up", "Pay each other and mark it done."],
     ],
     faqs: [
-      { q: "Which is the best bill splitting app in India?", a: "SplitEase is a free option built for groups: unequal splits, receipt scanning, simplified settlements and an assistant that understands Hinglish." },
+      { q: "Which is the best bill splitting app in India?", a: "SplitEase is a free option built for groups: unequal splits, receipt attachments, simplified settlements and an assistant that understands Hinglish." },
       { q: "Does SplitEase work in rupees?", a: "Yes. Groups can use rupees, and bills in other currencies can be recorded with the exchange rate." },
     ],
     blog: ["how-to-split-expenses-with-friends"],

@@ -3,7 +3,7 @@ import McpPageClient from "@/components/mcp/McpPageClient";
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://splitease.tech";
 
 export const metadata = {
-  title: "SplitEase MCP Server — Connect Claude, ChatGPT, Gemini & Grok",
+  title: { absolute: "SplitEase MCP Server: Connect Claude, ChatGPT & Gemini" },
   description:
     "Connect SplitEase to Claude, ChatGPT, Gemini, Grok, Cursor or any MCP app with one link. Create groups, add bills, settle up and check balances in plain language. Free, secure sign-in.",
   keywords: ["SplitEase MCP", "MCP server", "Claude connector", "ChatGPT connector", "Gemini MCP", "Grok connector", "Cursor MCP", "expense splitting AI"],

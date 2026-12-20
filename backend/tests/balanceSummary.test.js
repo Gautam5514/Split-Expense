@@ -88,10 +88,15 @@ test("widget summary nets each person across groups and lists the largest first"
   expect(res.body.month).toEqual({ spend: 800, count: 2 });
   expect(res.body.latest).toMatchObject({ description: "Rent", amount: 1000, group: "Flat" });
   expect(res.body.groups).toBe(2);
+  // One entry per group for the group widgets, most recently used first.
+  expect(res.body.groupList).toEqual([
+    expect.objectContaining({ id: String(g1._id), name: "Flat", balance: -500, currency: "INR", members: 2, latest: { description: "Rent", amount: 1000 } }),
+    expect.objectContaining({ id: String(g2._id), name: "Trip", balance: 600, members: 3, latest: { description: "Hotel", amount: 900 } }),
+  ]);
 });
 
 test("widget summary with no groups is empty, not an error", async () => {
   const res = makeRes();
   await getWidgetSummary(makeReq({ user: { id: String(oid()) } }), res);
-  expect(res.body).toMatchObject({ totalOwed: 0, totalOwe: 0, net: 0, people: [], month: { spend: 0, count: 0 }, latest: null, groups: 0 });
+  expect(res.body).toMatchObject({ totalOwed: 0, totalOwe: 0, net: 0, people: [], month: { spend: 0, count: 0 }, latest: null, groups: 0, groupList: [] });
 });

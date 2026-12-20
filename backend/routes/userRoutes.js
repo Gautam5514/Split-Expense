@@ -10,6 +10,7 @@ import {
   blockUser,
   unblockUser,
 } from "../controllers/peopleController.js";
+import { getYearReview } from "../controllers/yearReviewController.js";
 import { globalSearch } from "../controllers/globalSearchController.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { isValidEmail } from "../middleware/validate.js";
@@ -35,6 +36,15 @@ const searchLimiter = rateLimit({
   message: { message: "Too many searches. Please slow down." },
 });
 
+const yearReviewLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `user:${req.user?.id}`,
+  message: { message: "Too many requests. Please try again in a few minutes." },
+});
+
 router.get("/analytics", authMiddleware, getUserAnalytics);
 
 // Search: known contacts by name/email; strangers only by exact email (masked)
@@ -52,6 +62,7 @@ router.get("/search/global", authMiddleware, searchLimiter, globalSearch);
 
 // Current user profile (from JWT)
 router.get("/me", authMiddleware, getMe);
+router.get("/me/year-review", authMiddleware, yearReviewLimiter, getYearReview);
 router.get("/me/privacy", authMiddleware, getPrivacy);
 router.patch("/me/privacy", authMiddleware, updatePrivacy);
 

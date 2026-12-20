@@ -4,7 +4,7 @@ import {
   Wine, IceCreamCone, ShoppingBag, ShoppingCart, Briefcase,
   Wallet, PiggyBank, PartyPopper, Music, Gamepad2,
   Film, Heart, Star, Gift, Dumbbell,
-  Trophy, TreePine, Mountain, Camera, Sparkles,
+  Trophy, TreePine, Mountain, Camera, Shapes,
   Users, BookOpen,
 } from "lucide-react";
 
@@ -44,7 +44,7 @@ export const GROUP_ICONS = [
   { key: "mountain", label: "Trek", category: "Active & Outdoors", Icon: Mountain },
   { key: "camera", label: "Photos", category: "Active & Outdoors", Icon: Camera },
 
-  { key: "sparkles", label: "Misc", category: "Misc", Icon: Sparkles },
+  { key: "sparkles", label: "Misc", category: "Misc", Icon: Shapes },
   { key: "users", label: "Group", category: "Misc", Icon: Users },
   { key: "bookOpen", label: "Club", category: "Misc", Icon: BookOpen },
 ];

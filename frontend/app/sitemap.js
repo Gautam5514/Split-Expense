@@ -1,9 +1,12 @@
-import { BLOG_POSTS } from "@/lib/blogPosts";
+import { getAllPosts } from "@/lib/blogPostsServer";
 import { SEO_PAGES, SEO_LAST_UPDATED } from "@/lib/seoPages";
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://splitease.tech";
 
-export default function sitemap() {
+// Re-read the posts hourly so ones published from the admin panel get listed.
+export const revalidate = 3600;
+
+export default async function sitemap() {
   const pages = [
     { path: "", priority: 1, changeFrequency: "weekly" },
     { path: "/solutions", priority: 0.9, changeFrequency: "weekly" },
@@ -20,6 +23,8 @@ export default function sitemap() {
     { path: "/blog", priority: 0.8, changeFrequency: "weekly" },
     { path: "/platforms", priority: 0.7, changeFrequency: "monthly" },
     { path: "/mcp", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/mobile-app", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/careers", priority: 0.4, changeFrequency: "monthly" },
     { path: "/downloadapp", priority: 0.7, changeFrequency: "monthly" },
     { path: "/help-center", priority: 0.5, changeFrequency: "monthly" },
     { path: "/contact", priority: 0.4, changeFrequency: "yearly" },
@@ -48,7 +53,9 @@ export default function sitemap() {
     changeFrequency: "monthly",
   }));
 
-  const blogEntries = BLOG_POSTS.map((post) => ({
+  // A database post that reuses a hand-written post's slug is listed once.
+  const posts = [...new Map((await getAllPosts()).map((post) => [post.slug, post])).values()];
+  const blogEntries = posts.map((post) => ({
     url: `${siteUrl}/blog/${post.slug}`,
     lastModified: new Date(post.date),
     priority: post.slug === "gautam-pandit-founder-splitease-story" ? 0.95 : 0.7,

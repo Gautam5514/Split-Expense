@@ -73,11 +73,11 @@ const josefin = Josefin_Sans({
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://splitease.tech"),
   title: {
-    default: "SplitEase: Group, Trip & Flat Expense Manager | Founded by Gautam Pandit",
+    default: "SplitEase: Free Bill Splitting App for Trips & Flatmates",
     template: "%s | SplitEase",
   },
   description:
-    "Split trip costs, household bills and group expenses with SplitEase (splitease.tech). Created by Gautam Pandit to simplify shared finances with zero paywalls, receipt OCR, and AI settlements.",
+    "Split trip costs, rent and group bills for free. SplitEase tracks who owes whom, keeps balances live and settles everyone up in fewer payments.",
   keywords: [
     "SplitEase", "splitease.tech", "SplitEase app",
     "Gautam Pandit", "Gautam Pandit SplitEase", "Gautam Pandit founder", "who built SplitEase", "who created SplitEase", "SplitEase developer",
@@ -109,17 +109,15 @@ export const metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    title: "SplitEase: Group, Trip & Flat Expense Manager | Gautam Pandit",
+    title: "SplitEase: Free Bill Splitting App for Trips & Flatmates",
     description:
-      "Split trip costs, household bills and group expenses. Created by Gautam Pandit to simplify shared finances with zero paywalls.",
+      "Split trip costs, rent and group bills for free. SplitEase tracks who owes whom, keeps balances live and settles everyone up in fewer payments.",
     siteName: "SplitEase",
     images: [{ url: "/logo.png", width: 1024, height: 1024, alt: "SplitEase by Gautam Pandit" }],
   },
   twitter: {
-    card: "summary_large_image",
-    title: "SplitEase: Group, Trip & Flat Expense Manager | Gautam Pandit",
-    description: "The simple way to split travel, roommate and group expenses, created by Gautam Pandit.",
-    images: ["/logo.png"],
+    card: "summary",
+    // No title/description/images: Next fills them from each page's openGraph.
     creator: "@Gautamp5514",
   },
   icons: {
@@ -190,9 +188,9 @@ export default function RootLayout({ children }) {
         name: "SplitEase",
         url: siteUrl,
         applicationCategory: "FinanceApplication",
-        operatingSystem: "Web, Android, iOS",
+        operatingSystem: "Web, Android",
         author: { "@id": `${siteUrl}/#gautam-pandit` },
-        description: "SplitEase helps friends, travellers, roommates and groups track shared expenses, calculate balances, scan receipts with OCR, and settle up.",
+        description: "SplitEase helps friends, travellers, roommates and groups track shared expenses, calculate balances, attach receipts and settle up.",
         offers: {
           "@type": "Offer",
           price: "0",
@@ -202,7 +200,7 @@ export default function RootLayout({ children }) {
           "Group expense splitting",
           "Trip expense management",
           "Roommate and flat expense tracking",
-          "AI OCR Receipt scanning",
+          "Receipt attachments",
           "Live balance tracking",
           "AI Financial Assistant",
           "Minimum payment debt simplification",

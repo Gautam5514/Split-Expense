@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import {
-  Camera, CloudOff, Coins, Link2, Plane, Sparkles, UsersRound, Wallet,
+  Camera, CloudOff, Coins, Link2, Plane, MessageSquareText, UsersRound, Wallet,
 } from "lucide-react";
 import { PlayStoreButton } from "@/components/PlayStoreLink";
 
@@ -16,7 +16,7 @@ const PERKS = [
   { icon: Link2, title: "One link to bring everyone in", text: "Share one invite link. Friends join from the web or the app, no long setup before the trip starts." },
   { icon: Camera, title: "Scan the restaurant bill", text: "Snap the receipt and get an itemised expense. Each dish goes to the people who actually ate it." },
   { icon: UsersRound, title: "Splits that match real trips", text: "Equal, percentage, shares or exact amounts. The one who skipped the boat ride doesn't pay for it." },
-  { icon: Sparkles, title: "Just type it", text: "Write “taxi 840, skip Rahul” and Autopilot drafts it. Nothing changes until you approve." },
+  { icon: MessageSquareText, title: "Just type it", text: "Write “taxi 840, skip Rahul” and Autopilot drafts it. Nothing changes until you approve." },
   { icon: Wallet, title: "Fewest payments at the end", text: "Ten people, forty bills, a few transfers. Settle with one-tap UPI, confirmed by the person being paid." },
 ];
 

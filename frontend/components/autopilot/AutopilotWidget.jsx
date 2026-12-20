@@ -14,7 +14,7 @@ import { Composer, ConnectionNotice, GroupPicker, Mark, Thread } from "./parts";
 import { launchOnClick } from "./AutopilotLaunch";
 
 // The full-page workspace has its own conversation UI; the floating chat steps aside there.
-const HIDDEN = ["/login", "/register", "/reset-password", "/admin", AUTOPILOT_PATH];
+const HIDDEN = ["/login", "/register", "/reset-password", "/admin", "/rewind", AUTOPILOT_PATH];
 const EXAMPLES = [
   { icon: Users, label: "Plan a trip", hint: "Group, people & budget", text: "Create group Goa Trip with Aman and Priya, budget 40000" },
   { icon: Receipt, label: "Split a bill", hint: "Exact shares, no guessing", text: "Dinner 3600 paid by me, split equally, leave out Rahul" },

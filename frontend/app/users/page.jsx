@@ -23,6 +23,7 @@ import Loader3D from "@/components/Loader3D";
 import CreateGroupModal from "@/components/CreateGroupModal";
 import QuickSplitModal from "@/components/QuickSplitModal";
 import AddExpenseModal from "@/components/AddExpenseModal";
+import RewindCard from "@/components/rewind/RewindCard";
 import { getGroupIcon } from "@/lib/groupIcons";
 
 const COLORS = ["#0891B2", "#0E7490", "#22D3EE", "#14b8a6", "#f59e0b", "#0284C7"];
@@ -295,6 +296,9 @@ export default function UserDashboardPage() {
       </motion.section>
 
       <div className="max-w-7xl mx-auto space-y-6 relative z-10 pt-6 px-3 sm:px-4 lg:px-8">
+
+        {/* Year-end Rewind: only there from 10 December through 1 January */}
+        <RewindCard />
 
         {/* ── ACTIVE TRIPS & GROUPS ── */}
         <motion.div

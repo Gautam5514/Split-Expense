@@ -1,4 +1,12 @@
 import FeaturePageLayout from "@/components/FeaturePageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/features/group-chat-hub",
+  title: "Group Chat for Shared Expenses | SplitEase",
+  description:
+    "Chat with your group right next to its balances. Share receipts, agree on a split and see settlements in the same thread, so nothing gets lost.",
+});
 
 const useCase = {
   heading: "Money talk, without leaving the conversation",

@@ -5,6 +5,7 @@
 export const AI_BLOG_POSTS = [
   {
     slug: "connect-splitease-mcp-server-claude-chatgpt-gemini",
+    metaTitle: "Connect SplitEase to Claude, ChatGPT & Gemini via MCP",
     category: "MCP Server",
     title: "How to Connect SplitEase to Claude, ChatGPT and Gemini with One MCP Link",
     description:
@@ -106,6 +107,7 @@ export const AI_BLOG_POSTS = [
   },
   {
     slug: "splitease-autopilot-ai-agent-expense-splitting",
+    metaTitle: "SplitEase Autopilot: The AI Agent That Splits Bills",
     category: "Autopilot AI",
     title: "SplitEase Autopilot: The AI Agent That Splits Your Bills and Waits for Your Yes",
     description:
@@ -196,6 +198,7 @@ export const AI_BLOG_POSTS = [
   },
   {
     slug: "natural-language-expense-tracking-with-ai",
+    metaTitle: "Natural Language Expense Tracking With AI | SplitEase",
     category: "AI Guide",
     title: "Natural Language Expense Tracking: Log Shared Bills by Just Typing a Sentence",
     description:
@@ -274,6 +277,7 @@ export const AI_BLOG_POSTS = [
   },
   {
     slug: "why-ai-agents-handling-money-must-ask-for-approval",
+    metaTitle: "Why AI Agents Handling Money Must Ask for Approval",
     category: "AI Safety",
     title: "Why AI Agents That Touch Your Money Must Ask for Approval First",
     description:
@@ -355,6 +359,7 @@ export const AI_BLOG_POSTS = [
   },
   {
     slug: "ask-ai-about-group-spending-insights-balances",
+    metaTitle: "Ask AI About Group Spending & Balances | SplitEase",
     category: "AI Insights",
     title: "Ask AI About Your Group Spending: Balances, Insights and Settle-Ups in Plain Language",
     description:

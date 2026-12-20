@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Lock, Sparkles, X } from "lucide-react";
+import { Loader2, Lock, BadgeCheck, X } from "lucide-react";
 import CoinIcon from "@/components/ui/CoinIcon";
 
 /* Confirm-purchase modal for coin store items (premium themes & fonts).
@@ -96,7 +96,7 @@ export default function PurchaseModal({ item, balance, busy, onConfirm, onCancel
 
             {/* Keep-forever pill */}
             <div className="mt-4 flex items-center gap-2 bg-emerald-500/5 border border-emerald-500/15 rounded-xl px-4 py-2.5">
-              <Sparkles size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <BadgeCheck size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
                 Purchases are permanent. Your Elite badge never goes down.
               </p>

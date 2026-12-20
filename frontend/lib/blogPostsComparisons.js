@@ -2,6 +2,7 @@
 export const COMPARISON_BLOG_POSTS = [
   {
     "slug": "splitease-vs-splitwise-vs-splitkaro-best-free-expense-app",
+    "metaTitle": "SplitEase vs Splitwise vs Splitkaro: Free Apps Compared",
     "category": "App Comparisons",
     "title": "SplitEase vs Splitwise vs Splitkaro: Why SplitEase Is Our Pick for Free Group Expenses",
     "description": "Compare SplitEase, Splitwise and Splitkaro in one complete guide: free plans, bill splits, receipts, group chat and settlements—and why SplitEase is our pick for everyday shared expenses.",
@@ -197,6 +198,7 @@ export const COMPARISON_BLOG_POSTS = [
   },
   {
     "slug": "splitease-vs-splitwise-shared-expenses",
+    "metaTitle": "SplitEase vs Splitwise for Shared Expenses",
     "category": "App Comparisons",
     "title": "SplitEase vs Splitwise: A Fresh Way to Share Expenses",
     "description": "Compare SplitEase and Splitwise on everyday expense entry, group collaboration, receipts and settlements. Find the right fit for your next shared bill.",
@@ -433,6 +435,7 @@ export const COMPARISON_BLOG_POSTS = [
   },
   {
     "slug": "switch-to-splitease-expense-app-guide",
+    "metaTitle": "How to Switch to SplitEase for Trips, Rent & Dinner",
     "category": "Getting Started",
     "title": "Moving to SplitEase: A Better Routine for Trips, Rent & Dinner",
     "description": "A simple plan for trying SplitEase, agreeing on opening balances and keeping receipts, conversations and settlements clear from day one.",

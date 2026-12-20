@@ -1,4 +1,12 @@
 import InfoPageLayout from "@/components/InfoPageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/cookies",
+  title: "Cookie Settings & Local Storage | SplitEase",
+  description:
+    "Which cookies and browser storage SplitEase uses to keep you signed in and remember your preferences. No third-party advertising cookies.",
+});
 
 const sections = [
   {

@@ -6,13 +6,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ChevronDown, ArrowRight, Sparkles, ScanLine, Handshake,
+  ChevronDown, ArrowRight, MessageSquareText, ScanLine, Handshake,
   MessagesSquare, QrCode, ShieldCheck, Layers,
 } from "lucide-react";
 import styles from "./FeaturesMenu.module.css";
 
 const FEATURES = [
-  { href: "/features/ai-expense-splitter", icon: Sparkles,       label: "AI Expense Splitter", desc: "Split any bill in plain language" },
+  { href: "/features/ai-expense-splitter", icon: MessageSquareText,       label: "AI Expense Splitter", desc: "Split any bill in plain language" },
   { href: "/features/smart-settlements",   icon: Handshake,      label: "Smart Settlements",   desc: "Fewest payments to settle up" },
   { href: "/features/ocr-receipt-scan",    icon: ScanLine,       label: "OCR Receipt Scan",    desc: "Snap a receipt, items auto-read" },
   { href: "/features/group-chat-hub",      icon: MessagesSquare, label: "Group Chat Hub",      desc: "Chat right next to your expenses" },

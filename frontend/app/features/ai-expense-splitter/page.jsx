@@ -1,4 +1,12 @@
 import FeaturePageLayout from "@/components/FeaturePageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/features/ai-expense-splitter",
+  title: "AI Expense Splitter: Ask Who Owes What | SplitEase",
+  description:
+    "Ask in plain language who owes whom, or how to split a bill. The SplitEase AI assistant answers from your group's real expenses and balances. Free to use.",
+});
 
 const useCase = {
   heading: "“What do I actually owe?”, answered in one line",

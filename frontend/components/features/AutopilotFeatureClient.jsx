@@ -18,7 +18,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronDown, Coins, Construction,
   Fingerprint, Gauge, Hourglass, Languages, LifeBuoy, ListChecks, Lock, MessageSquareText, Pencil,
-  PiggyBank, Plug, Receipt, Scale, ShieldCheck, Sparkles, Trash2, UserPlus, Users, } from "lucide-react";
+  PiggyBank, Plug, Receipt, Scale, ShieldCheck, Trash2, UserPlus, Users, } from "lucide-react";
 import Footer from "@/components/Footer";
 import { PlayStoreButton } from "@/components/PlayStoreLink";
 
@@ -372,7 +372,7 @@ const ROADMAP = [
   {
     stage: "Exploring",
     tone: "white",
-    icon: Sparkles,
+    icon: MessageSquareText,
     items: [
       { title: "Receipt to expense", desc: "Send a bill photo, get a ready plan with the items read." },
       { title: "Monthly bills by chat", desc: "\"Rent 30000 every 1st\" set up as a recurring bill." },

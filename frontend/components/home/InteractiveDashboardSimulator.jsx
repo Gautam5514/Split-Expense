@@ -8,7 +8,7 @@ import {
   CheckCircle2, PlusCircle, X, Send, PanelLeft, Moon, Hand, Split, Landmark,
   Calendar, Clock3, KeyRound, Utensils, Ticket,
   Palmtree, Pizza, Clapperboard, Plane, Beer, Mountain, Car,
-  UtensilsCrossed, BedDouble, ShoppingBag, Handshake, Sparkles, Sun
+  UtensilsCrossed, BedDouble, ShoppingBag, Handshake, ReceiptText, Sun
 } from "lucide-react";
 import toast from "@/lib/toast";
 
@@ -29,7 +29,7 @@ const ICON_MAP = {
 };
 
 const renderIcon = (key, className = "w-4 h-4") => {
-  const Icon = ICON_MAP[key] || Sparkles;
+  const Icon = ICON_MAP[key] || ReceiptText;
   return <Icon className={className} />;
 };
 
@@ -448,7 +448,7 @@ export default function InteractiveDashboardSimulator() {
               <div className="landing-keep-dark relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#eef0ff] via-[#f5efff] to-[#fdf0f7] p-3 ring-1 ring-indigo-100">
                 <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-violet-300/40 blur-xl" />
                 <span className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-[0_6px_14px_-6px_rgba(79,70,229,0.8)]">
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <ReceiptText className="w-3.5 h-3.5" />
                 </span>
                 <p className="relative mt-2 text-[11.5px] font-bold text-[#14142b] leading-tight">Autopilot saved 6 transfers</p>
                 <p className="relative mt-0.5 text-[10px] text-[#6b6b85] leading-snug">Goa Trip settles in 2 payments.</p>

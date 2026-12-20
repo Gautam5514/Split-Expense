@@ -1,4 +1,12 @@
 import InfoPageLayout from "@/components/InfoPageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/terms",
+  title: "Terms of Service | SplitEase",
+  description:
+    "The rules for using SplitEase: account responsibility, acceptable use, your content and records, and what the service does and does not do.",
+});
 
 const sections = [
   {

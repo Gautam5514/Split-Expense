@@ -1,4 +1,12 @@
 import InfoPageLayout from "@/components/InfoPageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/security",
+  title: "Security Center: How We Protect Your Data | SplitEase",
+  description:
+    "How SplitEase protects your account, group expenses and receipts, plus how to report a security vulnerability to us responsibly.",
+});
 
 const OpenSSFBadge = () => (
   <a

@@ -6,7 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import {
   Bell, LogOut, User, ChevronDown,
   Home, PlusCircle, MessageCircle, MessageCircleMore,
-  Bot, Sparkles, ReceiptText, UsersRound, CheckCircle2,
+  Bot, Lightbulb, ReceiptText, UsersRound, CheckCircle2,
   Clock3, BellRing, Settings, Palette, Download, HelpCircle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -102,7 +102,7 @@ export default function Navbar() {
 
   const getNotificationMeta = (type) => {
     if (type === "promo") return {
-      label: "Tip", Icon: Sparkles,
+      label: "Tip", Icon: Lightbulb,
       iconClass: "bg-violet-500/10 text-violet-600 dark:text-violet-400 ring-violet-500/15",
     };
     if (type === "expense") return {
@@ -182,7 +182,7 @@ export default function Navbar() {
                     }`}
                     style={active ? { background: "linear-gradient(135deg, var(--lp-0891b2, #0891B2), var(--lp-0e7490, #0E7490))" } : {}}
                   >
-                    {highlight && !active && <Sparkles className="w-3 h-3 text-cyan-500 dark:text-cyan-400" />}
+                    {highlight && !active && <Lightbulb className="w-3 h-3 text-cyan-500 dark:text-cyan-400" />}
                     {!highlight && <Icon className="w-3.5 h-3.5" />}
                     {highlight && active && <Icon className="w-3.5 h-3.5" />}
                     {label}

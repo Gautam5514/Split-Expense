@@ -1,4 +1,12 @@
 import FeaturePageLayout from "@/components/FeaturePageLayout";
+import { pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({
+  path: "/features/ocr-receipt-scan",
+  title: "Receipt Attachments for Group Expenses | SplitEase",
+  description:
+    "Attach a photo or PDF of any bill to a shared expense so the whole group can see the original receipt. Automatic item extraction is coming soon.",
+});
 
 const useCase = {
   heading: "Attach the proof today, skip the typing soon",

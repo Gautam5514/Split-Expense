@@ -4,7 +4,7 @@ const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://splitease.tech";
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.kunal.splitapp";
 
 export const metadata = {
-  title: "SplitEase Mobile App — Split Expenses on Android | Free Download",
+  title: { absolute: "SplitEase Android App: Split Expenses, Free Download" },
   description:
     "Get the SplitEase Android app: groups, AI-assisted expense splitting, receipt attachments, group chat, and smart settlements, free with no paywall. iOS coming soon.",
   keywords: [
