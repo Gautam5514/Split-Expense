@@ -1,174 +1,232 @@
 "use client";
 
-import { WifiOff, Bell, Lock } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { ArrowRight, Bell, Check, ChevronDown, CloudUpload, Paperclip, ReceiptText, Split, Utensils, WifiOff } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import Footer from "@/components/Footer";
+import { GooglePlayIcon, PLAY_STORE_URL } from "@/components/PlayStoreLink";
+import { GroupPhone, HomePhone } from "@/components/download/AppPhones";
 import useLandingLight from "@/lib/useLandingLight";
-import { HERO_GLOW } from "@/components/help/helpTones";
+import s from "@/components/download/DownloadApp.module.css";
 
-const BUILD_URL = "https://expo.dev/accounts/gautampandit/projects/splitApp/builds/f7aba359-04fc-46bb-86bd-203fe4ab2971";
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.kunal.splitapp";
+/* /downloadapp: the page people land on to install the app. Shown to visitors
+   (white + indigo look) and to signed-in users in their light or dark theme.
+   The wrapper is .landing-keep-dark, so every colour in the module is the real
+   on-screen colour and the page-level invert does not touch it. */
 
-const FEATURES = [
-  {
-    icon: WifiOff,
-    title: "Works Offline",
-    desc: "Track expenses even without internet",
-    tone: "bg-indigo-500/10 text-indigo-600 ring-indigo-500/20 dark:bg-indigo-400/10 dark:text-indigo-300 dark:ring-indigo-400/25",
-  },
-  {
-    icon: Bell,
-    title: "Push Notifications",
-    desc: "Get instant alerts for new expenses",
-    tone: "bg-amber-500/10 text-amber-600 ring-amber-500/20 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/25",
-  },
-  {
-    icon: Lock,
-    title: "Secure & Private",
-    desc: "Your data is encrypted and safe",
-    tone: "bg-emerald-500/10 text-emerald-600 ring-emerald-500/20 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/25",
-  },
+// Play Console groups installs by utm_source, so the button, the QR code and
+// the phone install bar each carry their own.
+const playLink = (source) =>
+  `${PLAY_STORE_URL}&referrer=${encodeURIComponent(`utm_source=${source}&utm_medium=web&utm_campaign=downloadapp`)}`;
+
+const FAQS = [
+  { q: "Is SplitEase free?", a: "Yes. Adding bills, splitting them and settling up are free on Android and on the web. You don't need a card to sign up." },
+  { q: "Do my friends need the app too?", a: "No. They can open your invite link and join the group in their browser. Everyone sees the same balances." },
+  { q: "I already use SplitEase on the web. Will my groups be there?", a: "Yes. Sign in with the same account and your groups, bills and balances are there." },
+  { q: "Does it work without internet?", a: "You can add expenses offline. They are saved on your phone and sent to the group when you open the app with a connection." },
+  { q: "Is there an iPhone app?", a: "Not yet. It is on the way. Until then, SplitEase works in Safari or Chrome on your iPhone." },
 ];
 
-// Small phone mockup of the app home screen. Rendered with exact colours
-// (landing-keep-dark) so it looks the same on every theme.
-function PhoneMock() {
+const noSubscribe = () => () => {};
+const useIsIos = () =>
+  useSyncExternalStore(noSubscribe, () => /iPhone|iPad|iPod/.test(navigator.userAgent), () => false);
+
+function PlayButton({ source = "website_button", className = "" }) {
   return (
-    <div className="landing-keep-dark relative mx-auto w-40 rounded-[28px] bg-[#14142b] p-1.5 shadow-[0_30px_60px_-24px_rgba(49,46,129,0.6)] ring-1 ring-white/10">
-      <div className="overflow-hidden rounded-[22px] bg-white">
-        <div className="flex h-5 items-center justify-center bg-white">
-          <div className="h-1 w-10 rounded-full bg-slate-200" />
-        </div>
-        <div className="bg-gradient-to-br from-[#6369da] to-[#494fa8] px-3 pb-3 pt-2 text-left">
-          <div className="text-[7px] font-semibold uppercase tracking-wider text-indigo-100">Goa Trip</div>
-          <div className="text-sm font-extrabold text-white">₹12,480</div>
-          <div className="mt-1 flex -space-x-1">
-            {["bg-[#eef0ff]", "bg-[#c7cbff]", "bg-[#a0a6ff]"].map((c) => (
-              <span key={c} className={`h-3 w-3 rounded-full ring-1 ring-white ${c}`} />
-            ))}
-          </div>
-        </div>
-        <div className="space-y-1.5 px-2.5 py-2.5">
-          {[
-            ["bg-[#c7cbff]", "w-14", "₹2,400"],
-            ["bg-[#dfe1fb]", "w-10", "₹960"],
-            ["bg-[#eceefe]", "w-12", "₹840"],
-          ].map(([chip, w, amt]) => (
-            <div key={amt} className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-1.5 py-1">
-              <span className={`h-3.5 w-3.5 rounded-md ${chip}`} />
-              <span className={`h-1.5 ${w} rounded bg-slate-200`} />
-              <span className="ml-auto text-[7px] font-bold text-slate-700">{amt}</span>
-            </div>
-          ))}
-          <div className="flex gap-1 pt-0.5">
-            <div className="h-4 flex-1 rounded-md bg-[#6369da]" />
-            <div className="h-4 flex-1 rounded-md bg-slate-100" />
-          </div>
-        </div>
-      </div>
+    <a href={playLink(source)} target="_blank" rel="noopener noreferrer" className={`${s.play} ${className}`}>
+      <GooglePlayIcon className={s.playIcon} />
+      <span><small>Get it on</small>Google Play</span>
+    </a>
+  );
+}
+
+function Qr({ size }) {
+  return (
+    <div className={s.qr}>
+      <QRCodeSVG value={playLink("website_qr")} size={size} bgColor="#ffffff" fgColor="#1e1b4b" level="L" title="QR code for SplitEase on Google Play" />
+    </div>
+  );
+}
+
+// Phones only: a small install bar while neither big Google Play button is on
+// screen. It sits outside the page wrapper, whose filter would unfix it.
+function InstallBar({ targets }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const seen = new Map();
+    const watcher = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target, e.isIntersecting));
+      setOn(![...seen.values()].some(Boolean));
+    });
+    targets.forEach((t) => t.current && watcher.observe(t.current));
+    return () => watcher.disconnect();
+  }, [targets]);
+
+  return (
+    <div className={`landing-keep-dark ${s.bar} ${on ? s.barOn : ""}`} inert={!on}>
+      <p><strong>SplitEase</strong><small>Free on Android</small></p>
+      <a href={playLink("website_bar")} target="_blank" rel="noopener noreferrer"><GooglePlayIcon className={s.barIcon} /> Install</a>
     </div>
   );
 }
 
 export default function DownloadAppPage() {
   const landingLight = useLandingLight();
+  const isIos = useIsIos();
+  const browserHref = landingLight ? "/register" : "/users";
+  const heroButton = useRef(null);
+  const lastButton = useRef(null);
+  const [targets] = useState(() => [heroButton, lastButton]);
 
   return (
-    // Logged-out (white look): clear the fixed marketing navbar; logged-in pages
-    // already get top padding from MainWrapper.
-    <div className={`${landingLight ? "dark theme-scope pt-28 " : "pt-8 "}min-h-screen bg-background pb-28 sm:pb-20 px-3 sm:px-4`}>
-      <div className="max-w-3xl mx-auto space-y-6">
-
-        {/* Hero */}
-        <section className="lp-card relative overflow-hidden rounded-3xl border border-indigo-500/15 bg-card px-6 py-10 shadow-sm sm:px-10 dark:border-indigo-400/15">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={HERO_GLOW} />
-          <div className="relative grid items-center gap-10 sm:grid-cols-[1fr_auto]">
-            <div className="text-center sm:text-left">
-              <p className="lp-eyebrow mb-2 text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-300">Mobile app</p>
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-                Take SplitEase{" "}
-                <span className="lp-accent-word bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-indigo-300 dark:to-violet-300">everywhere</span>
-              </h1>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground sm:max-w-md">
-                Manage your groups and expenses on the go - available on iOS and Android.
-              </p>
-
-              {/* Store buttons: exact colours on every theme */}
-              <div className="landing-keep-dark mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
-                <a
-                  href={BUILD_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 rounded-xl bg-[#14142b] px-4 py-2.5 text-white shadow-sm ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-[#1e1b54]"
-                >
-                  <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0 fill-white">
-                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
-                  </svg>
-                  <div className="text-left leading-tight">
-                    <p className="text-[9px] font-medium uppercase tracking-wider opacity-80">Download on the</p>
-                    <p className="text-sm font-bold">App Store</p>
+    <>
+      <div className={`landing-keep-dark ${s.page} ${landingLight ? s.visitor : ""}`}>
+        <header className={s.hero}>
+          <div className={s.copy}>
+            <h1 className="font-serif-premium">Split the bill before you leave <em>the table</em></h1>
+            <p className={s.lead}>
+              SplitEase keeps every shared bill, balance and payment in your pocket, and tells everyone what they owe.
+            </p>
+            <div className={s.get} ref={heroButton}>
+              {isIos ? (
+                <div>
+                  <Link href={browserHref} className={s.play}>Use it in your browser <ArrowRight /></Link>
+                  <p className={s.note}>The iPhone app is coming soon. The web app is free and works now.</p>
+                </div>
+              ) : (
+                <>
+                  <Qr size={124} />
+                  <div>
+                    <PlayButton />
+                    <p className={s.scan}>Or scan with your Android phone</p>
+                    <p className={s.note}>Free to use. No card needed.</p>
                   </div>
-                </a>
-                <a
-                  href={PLAY_STORE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center overflow-hidden rounded-xl shadow-sm transition hover:-translate-y-0.5 hover:opacity-90"
-                >
-                  <img
-                    src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
-                    alt="Get it on Google Play"
-                    className="h-[52px] w-auto"
-                  />
-                </a>
-              </div>
-              <p className="mt-3 text-xs text-muted-foreground">Available on iOS 14+ and Android 8.0+</p>
+                </>
+              )}
             </div>
+            {!isIos && (
+              <p className={s.iphone}>
+                On an iPhone? The app is coming soon. Until then,{" "}
+                <Link href={browserHref} className="tap-area">use SplitEase in your browser</Link>.
+              </p>
+            )}
+          </div>
+          <div className={s.stage} aria-hidden="true">
+            <GroupPhone className={s.behind} />
+            <HomePhone className={s.front} />
+          </div>
+        </header>
 
-            <PhoneMock />
+        <section className={s.section} aria-labelledby="why-app">
+          <h2 id="why-app" className="font-serif-premium">Made for the moment you pay</h2>
+          <div className={s.cards}>
+            <article className={`${s.card} ${s.wide}`}>
+              <div className={s.art} aria-hidden="true">
+                <div className={s.offline}><WifiOff /> You&apos;re offline</div>
+                <div className={s.bill}>
+                  <span><Utensils /></span>
+                  <p><strong>Beach shack lunch</strong><small>Goa Trip · split 4 ways</small></p>
+                  <b>₹1,840</b>
+                </div>
+                <div className={s.sync}><CloudUpload /> Saved. Will sync when you&apos;re back online</div>
+              </div>
+              <h3>Add bills with no signal</h3>
+              <p>On a flight, a hike or a patchy train. The expense is saved on your phone and sent to the group later.</p>
+            </article>
+
+            <article className={s.card}>
+              <div className={`${s.art} ${s.deep}`} aria-hidden="true">
+                <div className={`${s.push} ${s.faint}`}><Bell /><p><strong>Settled up</strong><small>Meera paid you ₹750</small></p></div>
+                <div className={s.push}><Bell /><p><strong>Goa Trip</strong><small>Rahul added Scooter rental, ₹1,200</small></p></div>
+              </div>
+              <h3>Know when money moves</h3>
+              <p>Get an alert when someone adds a bill, invites you or pays you back.</p>
+            </article>
+
+            <article className={s.card}>
+              <div className={s.art} aria-hidden="true">
+                <div className={s.receipt}>
+                  <ReceiptText />
+                  {[["Thali x 2", "480"], ["Lime soda x 3", "210"], ["Fish fry", "390"]].map(([a, b]) => (
+                    <p key={a}><span>{a}</span><span>{b}</span></p>
+                  ))}
+                  <p><strong>Total</strong><strong>₹1,080</strong></p>
+                </div>
+                <span className={s.clip}><Paperclip /> Added to lunch</span>
+              </div>
+              <h3>Keep the receipt with the bill</h3>
+              <p>Attach a photo of the receipt to the expense, so nobody has to ask what it was for.</p>
+            </article>
+
+            <article className={`${s.card} ${s.wide}`}>
+              <div className={`${s.art} ${s.wall}`} aria-hidden="true">
+                <div className={s.widget}>
+                  <small>You&apos;re owed</small>
+                  <strong>₹5,250</strong>
+                  <p><span>You owe ₹640</span><b><Split /></b></p>
+                </div>
+                <div className={s.clock}><strong>9:41</strong><span>Friday, 12 March</span></div>
+              </div>
+              <h3>Your balance on the home screen</h3>
+              <p>Add the SplitEase widget and see what you owe, and what you&apos;re owed, without opening the app.</p>
+            </article>
           </div>
         </section>
 
-        <div className="grid gap-6 sm:grid-cols-[auto_1fr]">
-          {/* QR code card. Hidden on phones (below 640px): a phone cannot scan its own
-              screen, and the store buttons above do the same job there. */}
-          <div className="lp-card hidden flex-col items-center gap-4 rounded-3xl border border-border bg-card p-6 text-center shadow-sm sm:flex">
-            <p className="text-sm font-semibold text-foreground">Scan to get it on Google Play</p>
-            {/* QR stays exact (dark on white) so every camera can read it */}
-            <div className="landing-keep-dark rounded-2xl bg-gradient-to-br from-[#6369da] to-[#494fa8] p-[3px] shadow-[0_16px_40px_-20px_rgba(73,79,168,0.7)]">
-              <div className="rounded-[14px] bg-white p-4">
-                <QRCodeSVG
-                  value={PLAY_STORE_URL}
-                  size={150}
-                  bgColor="#ffffff"
-                  fgColor="#1e1b4b"
-                  level="M"
-                  includeMargin={false}
-                />
+        <section className={s.section} aria-labelledby="how">
+          <h2 id="how" className="font-serif-premium">One dinner, start to finish</h2>
+          <ol className={s.steps}>
+            <li>
+              <div className={s.step} aria-hidden="true">
+                <span className={s.amount}><small>Dinner in Goa</small><strong>₹2,400</strong></span>
+                <span className={s.tag}>Paid by you</span>
               </div>
-            </div>
-            <p className="text-xs text-muted-foreground">Point your phone camera at the code</p>
-          </div>
+              <h3>1. Add the bill</h3>
+              <p>Type the amount and what it was for.</p>
+            </li>
+            <li>
+              <div className={s.step} aria-hidden="true">
+                {[["You", "#f2b8a0"], ["Rahul", "#a0c4f2"], ["Meera", "#b9a0f2"], ["Kabir", "#a0f2cf"]].map(([name, c]) => (
+                  <span key={name} className={s.share}><i style={{ background: c }}>{name[0]}</i><b>₹600</b></span>
+                ))}
+              </div>
+              <h3>2. Choose who shares it</h3>
+              <p>Split it equally, by exact amounts, by percentage or by shares.</p>
+            </li>
+            <li>
+              <div className={s.step} aria-hidden="true">
+                <span className={s.amount}><small>You get back</small><strong className={s.good}>₹1,800</strong></span>
+                <span className={`${s.tag} ${s.paid}`}><Check /> Rahul paid ₹600</span>
+              </div>
+              <h3>3. Get paid back</h3>
+              <p>Everyone sees what they owe. Balances update as people pay.</p>
+            </li>
+          </ol>
+        </section>
 
-          {/* Feature highlights */}
-          <div className="grid gap-3">
-            {FEATURES.map((f) => {
-              const Icon = f.icon;
-              return (
-                <div key={f.title} className="lp-card flex items-center gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm transition-transform hover:-translate-y-0.5">
-                  <span className={`lp-tone-chip flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ${f.tone}`}>
-                    <Icon size={20} />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-foreground">{f.title}</p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">{f.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
+        <section className={`${s.section} ${s.faq}`} aria-labelledby="faq">
+          <h2 id="faq" className="font-serif-premium">Before you install</h2>
+          <div>
+            {FAQS.map(({ q, a }) => (
+              <details key={q} name="download-faq"><summary>{q}<ChevronDown /></summary><p>{a}</p></details>
+            ))}
           </div>
-        </div>
+        </section>
 
+        <section className={s.last}>
+          <div ref={lastButton}>
+            <h2 className="font-serif-premium">The next bill is on its way. Be ready for it.</h2>
+            {isIos
+              ? <Link href={browserHref} className={`${s.play} ${s.playLight}`}>Use it in your browser <ArrowRight /></Link>
+              : <PlayButton className={s.playLight} />}
+            <Link href="/how-it-works" className={`tap-area ${s.more}`}>See how SplitEase works <ArrowRight /></Link>
+          </div>
+          {!isIos && <Qr size={156} />}
+        </section>
       </div>
-    </div>
+      {!isIos && <InstallBar targets={targets} />}
+      {landingLight && <Footer />}
+    </>
   );
 }
